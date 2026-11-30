@@ -8,6 +8,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { CREDENZIALI_DEMO } from '../../src/dati/credenzialiDemo'
 import { accedi, esci } from '../../src/dati/accesso'
 import { pazienteCorrente, percorsoCorrente } from '../../src/dati/paziente'
+import { pianoDiAttivita } from '../../src/dati/pianoDiAttivita'
+import { eserciziDelPiano, esercizioInCorso, prossimaSessione, sessioniDelPiano } from '../../src/dati/piano'
 
 const URL = import.meta.env.VITE_SUPABASE_URL
 const CHIAVE = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
@@ -18,12 +20,16 @@ const GIULIA = {
   userId: 'a0000000-0000-4000-8000-000000000001',
   pazienteId: 'b0000000-0000-4000-8000-000000000001',
   percorsoId: 'c0000000-0000-4000-8000-000000000001',
+  sessioneId: 'e0000000-0000-4000-8000-000000000101',
+  esercizioId: 'f0000000-0000-4000-8000-000000000101',
 }
 const MARCO = {
   credenziali: CREDENZIALI_DEMO[1],
   userId: 'a0000000-0000-4000-8000-000000000002',
   pazienteId: 'b0000000-0000-4000-8000-000000000002',
   percorsoId: 'c0000000-0000-4000-8000-000000000002',
+  sessioneId: 'e0000000-0000-4000-8000-000000000201',
+  esercizioId: 'f0000000-0000-4000-8000-000000000201',
 }
 type Demo = typeof GIULIA
 
@@ -78,6 +84,39 @@ describe.each([
     expect(await righe(client, 'fasi', ['percorso_id', altro.percorsoId])).toHaveLength(0)
   })
 
+  it('legge solo le proprie Sessioni ed Esercizi, tutti dentro le proprie Fasi', async () => {
+    const fasi = await righe(client, 'fasi')
+    const idFasi = new Set(fasi.map((f) => f.id))
+
+    const sessioni = await righe(client, 'sessioni')
+    expect(sessioni).toHaveLength(12)
+    expect(sessioni.every((s) => idFasi.has(s.fase_id))).toBe(true)
+    expect(sessioni.map((s) => s.id)).toContain(io.sessioneId)
+
+    const esercizi = await righe(client, 'esercizi')
+    expect(esercizi).toHaveLength(8)
+    expect(esercizi.every((e) => idFasi.has(e.fase_id))).toBe(true)
+    expect(esercizi.every((e) => Array.isArray(e.istruzioni) && e.istruzioni.length >= 4)).toBe(true)
+  })
+
+  it("non legge Sessioni né Esercizi dell'altro Paziente, nemmeno chiedendoli per id", async () => {
+    expect(await righe(client, 'sessioni', ['id', altro.sessioneId])).toHaveLength(0)
+    expect(await righe(client, 'esercizi', ['id', altro.esercizioId])).toHaveLength(0)
+  })
+
+  it('legge i cataloghi: 4 Tecniche espressive e 6 Operatori', async () => {
+    expect(await righe(client, 'tecniche_espressive')).toHaveLength(4)
+    const operatori = await righe(client, 'operatori')
+    expect(operatori.map((o) => o.id).sort()).toEqual([
+      'chiara-sorrentino',
+      'davide-ferraresi',
+      'elena-rinaldi',
+      'matteo-bellandi',
+      'nadia-oliveri',
+      'tommaso-vitale',
+    ])
+  })
+
   it('non può scrivere nelle tabelle cliniche', async () => {
     const inserimento = await client.from('pazienti').insert({
       user_id: io.userId,
@@ -95,11 +134,20 @@ describe.each([
 
     const cancellazione = await client.from('percorsi').delete().eq('id', io.percorsoId)
     expect(cancellazione.error).not.toBeNull()
+
+    const sessione = await client.from('sessioni').update({ luogo: 'Altrove' }).eq('id', io.sessioneId)
+    expect(sessione.error).not.toBeNull()
+    const esercizio = await client.from('esercizi').delete().eq('id', io.esercizioId)
+    expect(esercizio.error).not.toBeNull()
+    const operatore = await client.from('operatori').update({ nome: 'Manomesso' }).eq('id', 'elena-rinaldi')
+    expect(operatore.error).not.toBeNull()
+    const tecnica = await client.from('tecniche_espressive').insert({ id: 'x', nome: 'X', descrizione: 'X' })
+    expect(tecnica.error).not.toBeNull()
   })
 })
 
 describe('RLS: client anonimo', () => {
-  it.each(['pazienti', 'percorsi', 'fasi'])('non legge nessuna riga di %s', async (tabella) => {
+  it.each(['pazienti', 'percorsi', 'fasi', 'sessioni', 'esercizi', 'operatori', 'tecniche_espressive'])('non legge nessuna riga di %s', async (tabella) => {
     expect(await righe(nuovoClient(), tabella)).toHaveLength(0)
   })
 
@@ -130,6 +178,23 @@ describe('livello di accesso ai dati, con login reale', () => {
     ])
     expect(percorso?.faseAttuale?.nome).toBe('Accoglienza')
     expect(percorso?.avanzamento.percentuale).toBeLessThan(15)
+
+    // Giulia è all'inizio: ha una prossima Sessione e un Esercizio in corso.
+    const piano = await pianoDiAttivita()
+    expect(piano.fasi.map((f) => f.nome)).toEqual([
+      'Accoglienza',
+      'Laboratori espressivi',
+      'Consolidamento',
+      'Chiusura',
+    ])
+    expect(sessioniDelPiano(piano)).toHaveLength(12)
+    expect(eserciziDelPiano(piano)).toHaveLength(8)
+    expect(prossimaSessione(sessioniDelPiano(piano))).toMatchObject({
+      operatore: { nome: expect.any(String) },
+      tecnica: { nome: expect.any(String) },
+      luogo: expect.any(String),
+    })
+    expect(esercizioInCorso(eserciziDelPiano(piano))?.istruzioni.length).toBeGreaterThanOrEqual(4)
     await esci()
   })
 
@@ -141,6 +206,13 @@ describe('livello di accesso ai dati, con login reale', () => {
     expect(percorso?.faseAttuale?.nome).toBe('Laboratori espressivi')
     expect(percorso?.avanzamento.percentuale).toBeGreaterThan(45)
     expect(percorso?.avanzamento.percentuale).toBeLessThan(55)
+
+    // Marco è a metà: ha una prossima Sessione e un Esercizio in corso.
+    const piano = await pianoDiAttivita()
+    expect(sessioniDelPiano(piano)).toHaveLength(12)
+    expect(eserciziDelPiano(piano)).toHaveLength(8)
+    expect(prossimaSessione(sessioniDelPiano(piano))).not.toBeNull()
+    expect(esercizioInCorso(eserciziDelPiano(piano))).not.toBeNull()
     await esci()
   })
 

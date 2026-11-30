@@ -8,6 +8,7 @@ import { Contatti } from './pages/pubblico/Contatti'
 import { Accesso } from './pages/pubblico/Accesso'
 import { AreaRiservata } from './pages/area-riservata/AreaRiservata'
 import { Panoramica } from './pages/area-riservata/Panoramica'
+import { Piano } from './pages/area-riservata/Piano'
 import { RadiceSessione } from './components/Sessione'
 import { GuardiaAccesso } from './components/GuardiaAccesso'
 import { LayoutAreaRiservata } from './components/LayoutAreaRiservata'
@@ -37,6 +38,7 @@ export const routes: RouteObject[] = [
             element: <LayoutAreaRiservata />,
             children: [
               { index: true, element: <Panoramica /> },
+              { path: 'piano', element: <Piano /> },
               { path: '*', element: <AreaRiservata /> },
             ],
           },

@@ -5,7 +5,10 @@ import { esci } from '../dati'
 import { Simbolo } from './Simbolo'
 
 /** Voci della navigazione dell'Area riservata: ogni ticket aggiunge la sua. */
-const VOCI_AREA = [{ a: '/area-riservata', etichetta: 'Panoramica', esatta: true }] as const
+const VOCI_AREA = [
+  { a: '/area-riservata', etichetta: 'Panoramica', esatta: true },
+  { a: '/area-riservata/piano', etichetta: 'Piano di attività', esatta: false },
+] as const
 
 /** Cornice dell'Area riservata: intestazione sobria con navigazione e uscita, visibile in ogni pagina. */
 export function LayoutAreaRiservata() {

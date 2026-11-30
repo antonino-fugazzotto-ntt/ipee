@@ -1,0 +1,382 @@
+/* Piano di attività -----------------------------------------------------------------
+ * Sessione (in Istituto): blocco pieno, salvia chiara, segno quadrato.
+ * Esercizio (in autonomia): contorno tratteggiato su carta, segno tondo.
+ * Stato: passato più spento, in corso con filo terracotta, futuro neutro; l'etichetta
+ * in testo dice sempre lo stato, il colore non è l'unico segnale.
+ */
+.piano {
+  padding-block: var(--sp-6) var(--sp-sezione);
+}
+
+.piano__etichetta {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--salvia-scura);
+}
+
+.piano__apertura {
+  display: grid;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.piano__titolo {
+  max-width: 12em;
+  font-size: var(--passo-titolo);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.piano__intro {
+  max-width: 38rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.piano__vuoto {
+  max-width: 36rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+/* Legenda ------------------------------------------------------------------------------ */
+.piano-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  font-size: var(--passo-piccolo);
+}
+
+.piano-legenda__voce {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.piano-legenda__segno,
+.voce__segno {
+  display: inline-block;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.piano-legenda__segno--sessione,
+.voce__segno--sessione {
+  background: var(--salvia-scura);
+}
+
+.piano-legenda__segno--esercizio,
+.voce__segno--esercizio {
+  border: 2px solid var(--terracotta-scura);
+  border-radius: 50%;
+}
+
+/* Fasi ---------------------------------------------------------------------------------- */
+.piano__fasi {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.piano-fase section {
+  display: grid;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 2px solid var(--inchiostro);
+}
+
+.piano-fase--attuale section {
+  border-top-color: var(--terracotta);
+  border-top-width: 6px;
+}
+
+.piano-fase__testata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.piano-fase__numero {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--inchiostro-tenue);
+}
+
+.piano-fase__nome {
+  font-size: var(--passo-titolo);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.piano-fase--attuale .piano-fase__nome {
+  color: var(--terracotta-scura);
+}
+
+.piano-fase__attuale {
+  padding: 0.1rem 0.7rem;
+  border-radius: var(--raggio-pulsante);
+  background: var(--terracotta);
+  color: var(--sulla-terracotta);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+.piano-fase__date {
+  flex-basis: 100%;
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+.piano-fase__descrizione {
+  max-width: 40rem;
+  line-height: 1.45;
+}
+
+.piano-fase__vuota {
+  color: var(--inchiostro-tenue);
+}
+
+.piano-fase__voci {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+/* Voci: Sessioni ed Esercizi ---------------------------------------------------------------- */
+.voce {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4) var(--sp-3);
+}
+
+.voce--sessione {
+  background: var(--salvia-chiara);
+  border-left: 6px solid var(--salvia-scura);
+}
+
+.voce--esercizio {
+  background: transparent;
+  border: 2px dashed var(--inchiostro-tenue);
+  border-left: 6px solid var(--terracotta-scura);
+}
+
+.voce--passato {
+  background: var(--carta-scura);
+  border-color: var(--salvia);
+  color: var(--inchiostro-tenue);
+}
+
+.voce--esercizio.voce--passato {
+  background: transparent;
+  border-style: dashed;
+}
+
+.voce--in-corso {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 2px;
+}
+
+.voce__data {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.voce__giorno,
+.voce__mese {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.voce__numero {
+  font-family: var(--font-titoli);
+  font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.voce__corpo {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.voce__tipo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.voce__stato {
+  padding: 0.05rem 0.6rem;
+  border: 1.5px solid currentColor;
+  border-radius: var(--raggio-pulsante);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.voce--in-corso .voce__stato {
+  border-color: var(--terracotta);
+  background: var(--terracotta);
+  color: var(--sulla-terracotta);
+}
+
+.voce__titolo {
+  font-size: var(--passo-lead);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.voce--passato .voce__titolo {
+  font-weight: 400;
+}
+
+.voce__collegamento {
+  text-decoration-color: var(--terracotta);
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+}
+
+.voce__dettagli {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--sp-2) var(--sp-4);
+  margin: 0;
+}
+
+.voce__dettagli dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--inchiostro-tenue);
+}
+
+.voce__dettagli dd {
+  margin: 0;
+  font-size: var(--passo-piccolo);
+  font-weight: 500;
+}
+
+.voce--passato .voce__dettagli dt {
+  color: var(--inchiostro-tenue);
+}
+
+.voce__descrizione {
+  max-width: 40rem;
+  font-size: var(--passo-piccolo);
+  line-height: 1.5;
+}
+
+/* Panoramica: prossima Sessione ed Esercizio in corso ----------------------------------------- */
+.piano-prossimi {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.piano-prossimi__riquadri {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.piano-riquadro {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+}
+
+.piano-riquadro--sessione {
+  background: var(--salvia-chiara);
+  border-left: 6px solid var(--salvia-scura);
+}
+
+.piano-riquadro--esercizio {
+  border: 2px dashed var(--inchiostro-tenue);
+  border-left: 6px solid var(--terracotta-scura);
+}
+
+.piano-riquadro__quando {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  color: var(--terracotta-scura);
+}
+
+.piano-riquadro__titolo {
+  font-size: var(--passo-lead);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.piano-riquadro__dettagli {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-1) var(--sp-3);
+  margin: var(--sp-1) 0 0;
+  font-size: var(--passo-piccolo);
+}
+
+.piano-riquadro__dettagli dt {
+  font-weight: 600;
+  color: var(--inchiostro-tenue);
+}
+
+.piano-riquadro__dettagli dd {
+  margin: 0;
+}
+
+.piano-riquadro__vuoto {
+  color: var(--inchiostro-tenue);
+  line-height: 1.45;
+}
+
+.piano-riquadro .pulsante {
+  justify-self: start;
+  margin-top: var(--sp-2);
+}
+
+.piano-prossimi__scorciatoie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 900px) {
+  .piano-prossimi__riquadri {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .voce {
+    grid-template-columns: 1fr;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
+  }
+
+  .voce__data {
+    grid-auto-flow: column;
+    justify-content: start;
+    justify-items: start;
+    align-items: baseline;
+    gap: var(--sp-2);
+  }
+}

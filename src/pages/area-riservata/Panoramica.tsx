@@ -1,24 +1,44 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ISTITUTO } from '../../config/istituto'
-import { pazienteCorrente, percorsoCorrente } from '../../dati'
-import type { Paziente, PercorsoIpee } from '../../dati'
-import { dataEstesa, giornoMese } from './formati'
+import {
+  eserciziDelPiano,
+  esercizioInCorso,
+  giornoSessione,
+  oggiIso,
+  pazienteCorrente,
+  percorsoCorrente,
+  pianoDiAttivita,
+  prossimaSessione,
+  sessioniDelPiano,
+  statoSessione,
+} from '../../dati'
+import type { Esercizio, PianoDiAttivita, Paziente, PercorsoIpee, Sessione } from '../../dati'
+import {
+  dataEstesa,
+  distanzaInGiorni,
+  etichettaModalita,
+  fasciaOraria,
+  giornoMese,
+  giornoSettimana,
+} from './formati'
+import '../../styles/piano.css'
 
 type Caricamento =
   | { stato: 'caricamento' }
   | { stato: 'errore' }
-  | { stato: 'pronto'; paziente: Paziente | null; percorso: PercorsoIpee | null }
+  | { stato: 'pronto'; paziente: Paziente | null; percorso: PercorsoIpee | null; piano: PianoDiAttivita }
 
-/** Panoramica: saluto, Fase attuale e avanzamento nel Percorso IPEE. */
+/** Panoramica: saluto, Fase attuale, avanzamento nel Percorso IPEE, prossima Sessione ed Esercizio in corso. */
 export function Panoramica() {
   const [caricamento, setCaricamento] = useState<Caricamento>({ stato: 'caricamento' })
   const [tentativo, setTentativo] = useState(0)
 
   useEffect(() => {
     let attivo = true
-    Promise.all([pazienteCorrente(), percorsoCorrente()])
-      .then(([paziente, percorso]) => {
-        if (attivo) setCaricamento({ stato: 'pronto', paziente, percorso })
+    Promise.all([pazienteCorrente(), percorsoCorrente(), pianoDiAttivita()])
+      .then(([paziente, percorso, piano]) => {
+        if (attivo) setCaricamento({ stato: 'pronto', paziente, percorso, piano })
       })
       .catch(() => {
         if (attivo) setCaricamento({ stato: 'errore' })
@@ -55,14 +75,22 @@ export function Panoramica() {
         )}
 
         {caricamento.stato === 'pronto' && (
-          <Contenuto paziente={caricamento.paziente} percorso={caricamento.percorso} />
+          <Contenuto paziente={caricamento.paziente} percorso={caricamento.percorso} piano={caricamento.piano} />
         )}
       </div>
     </div>
   )
 }
 
-function Contenuto({ paziente, percorso }: { paziente: Paziente | null; percorso: PercorsoIpee | null }) {
+function Contenuto({
+  paziente,
+  percorso,
+  piano,
+}: {
+  paziente: Paziente | null
+  percorso: PercorsoIpee | null
+  piano: PianoDiAttivita
+}) {
   return (
     <>
       <header className="panoramica__apertura">
@@ -78,13 +106,13 @@ function Contenuto({ paziente, percorso }: { paziente: Paziente | null; percorso
           all'Istituto: trovi i recapiti nella pagina Contatti.
         </p>
       ) : (
-        <PercorsoInCorso percorso={percorso} />
+        <PercorsoInCorso percorso={percorso} piano={piano} />
       )}
     </>
   )
 }
 
-function PercorsoInCorso({ percorso }: { percorso: PercorsoIpee }) {
+function PercorsoInCorso({ percorso, piano }: { percorso: PercorsoIpee; piano: PianoDiAttivita }) {
   const { faseAttuale, avanzamento, fasi } = percorso
   const prossima = faseAttuale === null ? fasi[0] : null
 
@@ -133,6 +161,8 @@ function PercorsoInCorso({ percorso }: { percorso: PercorsoIpee }) {
           {giornoMese(percorso.dataInizio)} – {dataEstesa(percorso.dataFine)}
         </p>
       </section>
+
+      <ProssimiAppuntamenti piano={piano} />
 
       <section className="percorso-fasi" aria-labelledby="percorso-fasi-titolo">
         <h2 id="percorso-fasi-titolo" className="panoramica__etichetta">
@@ -189,4 +219,110 @@ function Semicerchio({ percentuale }: { percentuale: number }) {
       </span>
     </div>
   )
+}
+
+/** La prossima Sessione e l'Esercizio in corso, con le scorciatoie verso il Piano di attività. */
+function ProssimiAppuntamenti({ piano }: { piano: PianoDiAttivita }) {
+  const adesso = new Date()
+  const oggi = oggiIso(adesso)
+  const sessione = prossimaSessione(sessioniDelPiano(piano), adesso)
+  const esercizio = esercizioInCorso(eserciziDelPiano(piano), oggi)
+
+  return (
+    <section className="piano-prossimi" aria-labelledby="prossimi-titolo">
+      <h2 id="prossimi-titolo" className="panoramica__etichetta">
+        Cosa ti aspetta
+      </h2>
+      <div className="piano-prossimi__riquadri">
+        <RiquadroSessione sessione={sessione} adesso={adesso} />
+        <RiquadroEsercizio esercizio={esercizio} oggi={oggi} />
+      </div>
+      <div className="piano-prossimi__scorciatoie">
+        <Link to="/area-riservata/piano" className="pulsante pulsante--terracotta">
+          Apri il Piano di attività
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+function RiquadroSessione({ sessione, adesso }: { sessione: Sessione | null; adesso: Date }) {
+  if (!sessione) {
+    return (
+      <article className="piano-riquadro piano-riquadro--sessione" aria-labelledby="prossima-sessione">
+        <h3 id="prossima-sessione" className="panoramica__etichetta">
+          Prossima Sessione
+        </h3>
+        <p className="piano-riquadro__vuoto">
+          Non hai Sessioni in programma al momento. Se ti aspettavi un incontro, scrivi all'Istituto: trovi
+          i recapiti nella pagina Contatti.
+        </p>
+      </article>
+    )
+  }
+  const inCorso = statoSessione(sessione, adesso) === 'in-corso'
+  return (
+    <article className="piano-riquadro piano-riquadro--sessione" aria-labelledby="prossima-sessione">
+      <h3 id="prossima-sessione" className="panoramica__etichetta">
+        {inCorso ? 'Sessione in corso' : 'Prossima Sessione'}
+      </h3>
+      <p className="piano-riquadro__quando">
+        {inCorso ? 'In corso adesso' : capitalizza(distanzaInGiorni(giornoSessione(sessione), oggiIso(adesso)))}
+      </p>
+      <p className="piano-riquadro__titolo">{sessione.titolo}</p>
+      <dl className="piano-riquadro__dettagli">
+        <dt>Quando</dt>
+        <dd>
+          {giornoSettimana(sessione.inizio)}, {fasciaOraria(sessione.inizio, sessione.durataMinuti)}
+        </dd>
+        <dt>Dove</dt>
+        <dd>{sessione.luogo}</dd>
+        <dt>Operatore</dt>
+        <dd>{sessione.operatore.nome}</dd>
+        <dt>Tecnica</dt>
+        <dd>{sessione.tecnica.nome}</dd>
+        <dt>Modalità</dt>
+        <dd>{etichettaModalita(sessione.modalita)}</dd>
+      </dl>
+    </article>
+  )
+}
+
+function RiquadroEsercizio({ esercizio, oggi }: { esercizio: Esercizio | null; oggi: string }) {
+  if (!esercizio) {
+    return (
+      <article className="piano-riquadro piano-riquadro--esercizio" aria-labelledby="esercizio-in-corso">
+        <h3 id="esercizio-in-corso" className="panoramica__etichetta">
+          Esercizio in corso
+        </h3>
+        <p className="piano-riquadro__vuoto">
+          In questo momento non c'è nessun Esercizio da svolgere. Trovi i prossimi nel tuo Piano di attività.
+        </p>
+      </article>
+    )
+  }
+  return (
+    <article className="piano-riquadro piano-riquadro--esercizio" aria-labelledby="esercizio-in-corso">
+      <h3 id="esercizio-in-corso" className="panoramica__etichetta">
+        Esercizio in corso
+      </h3>
+      <p className="piano-riquadro__quando">Scade {distanzaInGiorni(esercizio.scadenza, oggi)}</p>
+      <p className="piano-riquadro__titolo">{esercizio.titolo}</p>
+      <dl className="piano-riquadro__dettagli">
+        <dt>Scadenza</dt>
+        <dd>{dataEstesa(esercizio.scadenza)}</dd>
+        <dt>Durata</dt>
+        <dd>{esercizio.durataMinuti} minuti</dd>
+        <dt>Tecnica</dt>
+        <dd>{esercizio.tecnica.nome}</dd>
+      </dl>
+      <Link to={`/area-riservata/esercizi/${esercizio.id}`} className="pulsante pulsante--inchiostro">
+        Apri l'Esercizio
+      </Link>
+    </article>
+  )
+}
+
+function capitalizza(testo: string): string {
+  return testo.charAt(0).toUpperCase() + testo.slice(1)
 }
