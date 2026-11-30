@@ -13,3 +13,4 @@
 - [ ] La nota "L'Assistente non sostituisce il tuo Operatore" è sempre visibile
 - [ ] I messaggi con Risposta di sicurezza sono resi in modo distinto
 - [ ] Il test del gestore è esteso al caso dell'Esercizio focalizzato
+- [ ] Se la sessione è revocata o scaduta (l'Assistente o una lettura rispondono 401/403), il Paziente torna al login con il messaggio "La sessione è scaduta, accedi di nuovo" invece di vedere errori generici
