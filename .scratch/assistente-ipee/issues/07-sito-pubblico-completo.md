@@ -4,11 +4,11 @@
 
 **Blocked by:** 01 (Scheletro pubblicato su GitHub Pages)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Le cinque pagine pubbliche hanno testi in italiano coerenti con il GLOSSARY
-- [ ] L'Istituto è inventato: nessun riferimento a istituti reali
-- [ ] Le foto Unsplash sono scaricate nel repository, dopo l'ok dell'utente, con crediti nel footer
-- [ ] I layout sono asimmetrici ed editoriali, senza griglie di card generiche, gradienti viola o set di icone stock
-- [ ] Il sito è verificato con screenshot a 1440px e a 375px, senza scroll orizzontale
-- [ ] I contenuti dell'Équipe sono coerenti con gli Operatori del seed
+- [x] Le cinque pagine pubbliche hanno testi in italiano coerenti con il GLOSSARY
+- [x] L'Istituto è inventato: nessun riferimento a istituti reali
+- [x] Le foto Unsplash sono scaricate nel repository, dopo l'ok dell'utente, con crediti nel footer
+- [x] I layout sono asimmetrici ed editoriali, senza griglie di card generiche, gradienti viola o set di icone stock
+- [x] Il sito è verificato con screenshot a 1440px e a 375px, senza scroll orizzontale
+- [x] I contenuti dell'Équipe sono coerenti con gli Operatori del seed

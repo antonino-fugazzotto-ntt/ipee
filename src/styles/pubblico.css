@@ -1,0 +1,942 @@
+/*
+ * Pagine pubbliche (ticket 07): fotografie, testata, L'Istituto, Il metodo IPEE,
+ * Équipe, Contatti, e i ritocchi della Home con le foto.
+ *
+ * Una sola forma: il semicerchio che sorge. Le fotografie vivono dentro due sue
+ * versioni, l'arco (portrait) e il semicerchio (landscape), tutte con la base piatta.
+ */
+
+/* Campi e utilità ------------------------------------------------------------ */
+.sezione--carta-scura {
+  background: var(--carta-scura);
+}
+
+/* Fotografie nella forma del motivo ------------------------------------------- */
+.foto {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--tono, var(--salvia));
+}
+
+.foto img,
+.foto__segnaposto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.foto img {
+  object-fit: cover;
+}
+
+.foto__segnaposto {
+  display: block;
+}
+
+/* Arco: portrait, la cima è un semicerchio perfetto, la base è piatta */
+.foto--arco {
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 0 0;
+}
+
+/* Semicerchio: landscape, mezzo disco appoggiato sulla base */
+.foto--semi {
+  aspect-ratio: 2 / 1;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+
+/* Disco: dentro il sole della Home */
+.foto--disco {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.foto--disco img {
+  object-position: 50% 28%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .foto img {
+    transition: transform 1.6s var(--curva);
+  }
+
+  .anim [data-rivela] .foto img {
+    transform: scale(1.14);
+  }
+
+  .anim [data-rivela].visto .foto img,
+  .anim .visto .foto img {
+    transform: none;
+  }
+
+  .foto:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* Alba: i tre semicerchi in piccolo, per le testate senza fotografia ---------------- */
+.alba {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+}
+
+.alba__disco {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--w);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% 50%;
+}
+
+.alba__disco--esterno {
+  --w: 100%;
+  background: var(--salvia-chiara);
+}
+
+.alba__disco--medio {
+  --w: 74%;
+  background: var(--salvia);
+}
+
+.alba__disco--sole {
+  --w: 48%;
+  background: var(--terracotta);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes alba-sorge {
+    from {
+      transform: translateY(40%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  .alba__disco {
+    animation: alba-sorge 1.3s var(--curva) backwards;
+  }
+
+  .alba__disco--medio {
+    animation-delay: 0.1s;
+  }
+
+  .alba__disco--sole {
+    animation-delay: 0.2s;
+  }
+}
+
+/* Testata delle pagine ------------------------------------------------------------ */
+.testata {
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+}
+
+.testata__corpo {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: end;
+}
+
+.testata__testo {
+  grid-column: 1 / span 7;
+  display: grid;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-6);
+}
+
+.testata__titolo {
+  font-size: var(--passo-display);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.testata__intro {
+  max-width: 34rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.testata__lato {
+  grid-column: 9 / -1;
+}
+
+.testata--ampio .testata__testo {
+  grid-column: 1 / span 6;
+}
+
+.testata--ampio .testata__lato {
+  grid-column: 7 / -1;
+}
+
+/* Due colonne: titolo a sinistra, testo a destra ----------------------------------- */
+.due-colonne {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-5);
+  align-items: start;
+}
+
+.due-colonne__titolo {
+  grid-column: 1 / span 4;
+}
+
+.due-colonne__corpo {
+  grid-column: 6 / -1;
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 44rem;
+}
+
+.due-colonne__corpo .dichiarazione {
+  max-width: 28em;
+  font-size: var(--passo-lead);
+  margin-bottom: var(--sp-2);
+}
+
+/* L'Istituto: storia -------------------------------------------------------------- */
+.storia {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-5);
+  align-items: start;
+}
+
+.storia__titolo {
+  grid-column: 1 / span 4;
+  position: sticky;
+  top: calc(var(--altezza-header) + var(--sp-4));
+}
+
+.storia__tappe {
+  grid-column: 5 / -1;
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.tappa {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.5fr) minmax(0, 1.4fr);
+  column-gap: var(--gap);
+  align-items: baseline;
+}
+
+.tappa:nth-child(even) {
+  padding-left: 8%;
+}
+
+.tappa__anno {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-titolo);
+  line-height: 1;
+  letter-spacing: var(--tracking-titoli);
+  color: var(--terracotta);
+}
+
+.tappa__testo {
+  max-width: 30rem;
+}
+
+.storia__nota {
+  grid-column: 5 / -1;
+  max-width: 34rem;
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+/* L'Istituto: spazi ----------------------------------------------------------------- */
+.spazi {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-6);
+  align-items: end;
+}
+
+.spazi__titolo {
+  grid-column: 1 / span 5;
+  align-self: start;
+}
+
+.spazi__foto {
+  grid-column: 7 / -1;
+}
+
+.spazi__elenco {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.spazio {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-2);
+  align-items: baseline;
+}
+
+.spazio__nome {
+  grid-column: 1 / span 5;
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.75rem);
+  line-height: 1.05;
+}
+
+.spazio p {
+  grid-column: 7 / span 4;
+  max-width: 30rem;
+}
+
+.spazio__foto {
+  grid-column: 11 / -1;
+  grid-row: 1 / span 2;
+  align-self: end;
+}
+
+.spazio:nth-child(even) .spazio__nome {
+  grid-column: 2 / span 5;
+}
+
+/* Il metodo: Fasi ---------------------------------------------------------------------- */
+.fasi {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-5);
+  align-items: start;
+}
+
+.fasi__titolo {
+  grid-column: 1 / span 4;
+  position: sticky;
+  top: calc(var(--altezza-header) + var(--sp-4));
+}
+
+.fasi__scala {
+  grid-column: 5 / -1;
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.fase {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  column-gap: var(--gap);
+  row-gap: var(--sp-2);
+  max-width: 44rem;
+  margin-left: calc(var(--passo) * 7%);
+}
+
+.fase__sole {
+  grid-row: 1 / span 3;
+  align-self: start;
+  justify-self: start;
+  width: calc(2.25rem + var(--passo) * 1.5rem);
+  height: calc((2.25rem + var(--passo) * 1.5rem) / 2);
+  margin-top: 0.6rem;
+  border-radius: 999px 999px 0 0;
+  background: var(--terracotta);
+}
+
+.fase__nome {
+  grid-column: 2;
+  font-size: var(--passo-titolo);
+  line-height: 1;
+}
+
+.fase__sintesi {
+  grid-column: 2;
+  font-weight: 600;
+}
+
+.fase__testo {
+  grid-column: 2;
+  max-width: 34rem;
+}
+
+.fasi__nota {
+  grid-column: 5 / -1;
+  max-width: 34rem;
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+/* Il metodo: Tecniche espressive ---------------------------------------------------- */
+.tecniche-lunghe {
+  display: grid;
+  gap: var(--sp-7);
+  margin-top: var(--sp-6);
+}
+
+.tecnica-lunga {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  align-items: end;
+}
+
+.tecnica-lunga__foto {
+  grid-column: 1 / span 4;
+  grid-row: 1;
+}
+
+.tecnica-lunga__testo {
+  grid-column: 6 / span 6;
+  grid-row: 1;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.tecnica-lunga:nth-child(even) .tecnica-lunga__foto {
+  grid-column: 9 / -1;
+}
+
+.tecnica-lunga:nth-child(even) .tecnica-lunga__testo {
+  grid-column: 2 / span 6;
+}
+
+.tecnica-lunga__nome {
+  font-size: var(--passo-titolo);
+  line-height: 1;
+}
+
+.tecnica-lunga__dettaglio {
+  font-size: var(--passo-piccolo);
+}
+
+.tecnica-lunga__dettaglio span:first-child {
+  font-weight: 600;
+}
+
+/* Il metodo: Sessione ed Esercizio ---------------------------------------------------- */
+.differenza {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-5);
+  align-items: start;
+}
+
+.differenza__titolo {
+  grid-column: 1 / span 6;
+}
+
+.differenza__intro {
+  grid-column: 8 / -1;
+  align-self: end;
+  max-width: 28rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.momento {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: 32rem;
+}
+
+.momento--sessione {
+  grid-column: 1 / span 5;
+  grid-row: 2;
+}
+
+.momento--esercizio {
+  grid-column: 7 / -1;
+  grid-row: 2;
+  margin-top: var(--sp-6);
+}
+
+.momento__nome {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  font-size: var(--passo-lead);
+  line-height: 1.1;
+}
+
+.momento__nome::before {
+  content: '';
+  flex: none;
+  width: 2rem;
+  height: 1rem;
+  border-radius: 2rem 2rem 0 0;
+  margin-bottom: 0.15em;
+  background: var(--terracotta);
+}
+
+.momento--esercizio .momento__nome::before {
+  background: var(--salvia-scura);
+}
+
+.differenza__foto {
+  grid-column: 5 / -1;
+  grid-row: 3;
+  margin-top: var(--sp-4);
+}
+
+/* Équipe --------------------------------------------------------------------------------- */
+.equipe {
+  display: grid;
+  gap: var(--sp-7);
+}
+
+.operatore {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-3);
+  align-items: end;
+}
+
+.operatore__ritratto {
+  grid-column: 1 / span 3;
+  grid-row: 1;
+  position: relative;
+  max-width: 17rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Sigla: un disco col colore della Tecnica, appoggiato in basso a sinistra */
+.operatore__sigla {
+  position: absolute;
+  left: -1.25rem;
+  bottom: -1.25rem;
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tono);
+  color: var(--sulla-terracotta);
+  font-family: var(--font-titoli);
+  font-size: clamp(1.25rem, 0.9rem + 1.2vw, 2rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.operatore__nome {
+  grid-column: 4 / span 5;
+  grid-row: 1;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.operatore__titolo {
+  font-size: var(--passo-titolo);
+  line-height: 1;
+}
+
+.operatore__ruolo {
+  max-width: 24rem;
+  font-size: var(--passo-lead);
+  line-height: 1.3;
+}
+
+.operatore__scheda {
+  grid-column: 9 / -1;
+  grid-row: 1;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.operatore__tecnica {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 600;
+}
+
+.operatore__tecnica::before {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 0.55rem;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: var(--tono);
+}
+
+.operatore__bio {
+  max-width: 30rem;
+}
+
+.operatore:nth-child(even) {
+  padding-left: 8%;
+}
+
+/* Contatti ----------------------------------------------------------------------------------- */
+.recapiti,
+.arrivare {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-5);
+  align-items: start;
+}
+
+.recapiti__titolo,
+.arrivare__titolo {
+  grid-column: 1 / span 4;
+}
+
+.recapiti__elenco {
+  grid-column: 5 / -1;
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.recapiti__voci {
+  display: grid;
+  gap: var(--sp-5);
+  margin: 0;
+}
+
+.recapito {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, 0.2fr) minmax(0, 1fr);
+  column-gap: var(--gap);
+  align-items: baseline;
+}
+
+.recapito__etichetta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+.recapito__etichetta::before {
+  content: '';
+  flex: none;
+  width: 0.9rem;
+  height: 0.45rem;
+  border-radius: 0.9rem 0.9rem 0 0;
+  background: var(--terracotta);
+}
+
+.recapito__valore {
+  margin: 0;
+}
+
+.recapito__valore {
+  font-family: var(--font-titoli);
+  font-size: clamp(1.625rem, 1.1rem + 2.2vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-titoli);
+  overflow-wrap: anywhere;
+}
+
+.recapito__valore a {
+  text-decoration-color: var(--terracotta);
+}
+
+.arrivare__corpo {
+  grid-column: 6 / -1;
+  display: grid;
+  gap: var(--sp-5);
+  max-width: 40rem;
+}
+
+.mezzo {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.mezzo__nome {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-testo);
+  font-size: var(--passo-testo);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.mezzo__nome::before {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 0.55rem;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: var(--terracotta);
+}
+
+.arrivare__nota {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  line-height: 1.35;
+}
+
+/* Contatti: la prima visita ----------------------------------------------------------------- */
+.prima-visita {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-6);
+  align-items: end;
+}
+
+.prima-visita__testo {
+  grid-column: 1 / span 4;
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: start;
+  align-self: start;
+}
+
+.prima-visita__archi {
+  grid-column: 5 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: end;
+}
+
+.arco-tecnica {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.arco-tecnica:nth-child(odd) {
+  margin-bottom: var(--sp-6);
+}
+
+.arco-tecnica__nome {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Home: ritocchi con le fotografie ----------------------------------------------------- */
+.hero__disco--sole {
+  overflow: hidden;
+}
+
+@media (min-width: 901px) {
+  .ipee__voci {
+    grid-column: 1 / span 6;
+    grid-row: 2;
+  }
+
+  .ipee__foto {
+    grid-column: 8 / -1;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+
+  .tecniche__elenco {
+    grid-column: 5 / -1;
+  }
+
+  .tecnica {
+    grid-template-columns: 8rem minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
+.ipee__foto {
+  width: 100%;
+}
+
+.tecnica__foto {
+  width: 8rem;
+}
+
+.tecnica__nome::before {
+  display: none;
+}
+
+/* Tablet e telefono -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .testata__testo,
+  .testata--ampio .testata__testo {
+    grid-column: 1 / -1;
+    padding-bottom: var(--sp-5);
+  }
+
+  .testata__lato,
+  .testata--ampio .testata__lato {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+    width: min(100%, 26rem);
+  }
+
+  .testata__lato .foto--arco {
+    max-width: 18rem;
+    margin-left: auto;
+  }
+
+  .due-colonne__titolo,
+  .due-colonne__corpo,
+  .storia__titolo,
+  .storia__tappe,
+  .storia__nota,
+  .spazi__titolo,
+  .spazi__foto,
+  .fasi__titolo,
+  .fasi__scala,
+  .fasi__nota,
+  .differenza__titolo,
+  .differenza__intro,
+  .recapiti__titolo,
+  .recapiti__elenco,
+  .arrivare__titolo,
+  .arrivare__corpo {
+    grid-column: 1 / -1;
+  }
+
+  .storia__titolo,
+  .fasi__titolo {
+    position: static;
+  }
+
+  .tappa {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+
+  .tappa:nth-child(even) {
+    padding-left: 0;
+  }
+
+  .spazio {
+    grid-template-columns: 1fr;
+  }
+
+  .spazio__nome,
+  .spazio p,
+  .spazio:nth-child(even) .spazio__nome {
+    grid-column: 1;
+  }
+
+  .fase {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    margin-left: calc(var(--passo) * 3%);
+  }
+
+  .fase__sole {
+    width: calc(1.75rem + var(--passo) * 0.7rem);
+    height: calc((1.75rem + var(--passo) * 0.7rem) / 2);
+  }
+
+  .tecnica-lunga__foto,
+  .tecnica-lunga:nth-child(even) .tecnica-lunga__foto {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+    margin-bottom: var(--sp-4);
+  }
+
+  .tecnica-lunga:nth-child(even) .tecnica-lunga__foto {
+    grid-column: 6 / -1;
+  }
+
+  .tecnica-lunga__testo,
+  .tecnica-lunga:nth-child(even) .tecnica-lunga__testo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .tecniche-lunghe {
+    gap: var(--sp-6);
+  }
+
+  .momento--sessione,
+  .momento--esercizio {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-top: 0;
+  }
+
+  .differenza__foto {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .operatore {
+    row-gap: var(--sp-3);
+  }
+
+  .operatore__ritratto {
+    grid-column: 1 / span 4;
+    grid-row: 1 / span 2;
+    margin-left: 1.25rem;
+  }
+
+  .operatore__nome {
+    grid-column: 5 / -1;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .operatore__scheda {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .operatore:nth-child(even) {
+    padding-left: 0;
+  }
+
+  .equipe {
+    gap: var(--sp-6);
+  }
+
+  .ipee__foto {
+    max-width: 22rem;
+  }
+
+  .tecnica__foto {
+    width: 7.5rem;
+  }
+
+  .spazio__foto {
+    grid-column: 1;
+    grid-row: auto;
+    width: 9rem;
+  }
+
+  .prima-visita__testo,
+  .prima-visita__archi {
+    grid-column: 1 / -1;
+  }
+
+  .prima-visita__archi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .operatore__ritratto {
+    grid-column: 1 / span 5;
+  }
+
+  .operatore__nome {
+    grid-column: 6 / -1;
+  }
+
+  .operatore__titolo {
+    font-size: clamp(1.75rem, 1.2rem + 3vw, 2.25rem);
+  }
+
+  .operatore__ruolo {
+    font-size: var(--passo-testo);
+  }
+
+  .tecnica-lunga__foto,
+  .tecnica-lunga:nth-child(even) .tecnica-lunga__foto {
+    grid-column: 1 / span 9;
+  }
+
+  .tecnica-lunga:nth-child(even) .tecnica-lunga__foto {
+    grid-column: 4 / -1;
+  }
+}

@@ -1,25 +1,9 @@
 import { Link } from 'react-router-dom'
 import { ISTITUTO } from '../../config/istituto'
+import { TECNICHE } from '../../config/metodo'
 import { Pulsante } from '../../components/Pulsante'
-
-const TECNICHE = [
-  {
-    nome: 'Arte',
-    testo: 'Colore, segno e materia per dare un volto a ciò che le parole non raggiungono.',
-  },
-  {
-    nome: 'Musica',
-    testo: 'Ritmo e suono, da soli o in gruppo, per ascoltarsi e ascoltare gli altri.',
-  },
-  {
-    nome: 'Teatro',
-    testo: 'Corpo e voce per provare un gesto nuovo in uno spazio che lo accoglie.',
-  },
-  {
-    nome: 'Scrittura',
-    testo: 'Frasi, appunti e racconti per mettere in ordine i pensieri, una riga alla volta.',
-  },
-]
+import { Foto } from '../../components/Foto'
+import { Invito } from '../../components/Invito'
 
 export function Home() {
   return (
@@ -30,7 +14,9 @@ export function Home() {
         <div className="hero__alba" aria-hidden="true">
           <span className="hero__disco hero__disco--esterno" />
           <span className="hero__disco hero__disco--medio" />
-          <span className="hero__disco hero__disco--sole" />
+          <span className="hero__disco hero__disco--sole">
+            <Foto id="mani-colore" forma="disco" priorita decorativa />
+          </span>
         </div>
         <div className="contenitore hero__corpo">
           <h1 id="hero-titolo" className="hero__titolo">
@@ -83,6 +69,9 @@ export function Home() {
               </p>
             </article>
           </div>
+          <div className="ipee__foto" data-rivela>
+            <Foto id="argilla" forma="arco" />
+          </div>
         </div>
       </section>
 
@@ -93,32 +82,23 @@ export function Home() {
           </h2>
           <ul className="tecniche__elenco elenco-nudo">
             {TECNICHE.map((t) => (
-              <li key={t.nome} className="tecnica" data-rivela>
-                <span className="tecnica__nome">{t.nome}</span>
-                <span className="tecnica__testo">{t.testo}</span>
+              <li key={t.id} className="tecnica" data-rivela>
+                <Foto id={t.foto} forma="arco" className="tecnica__foto" />
+                <span className="tecnica__nome">{t.breve}</span>
+                <span className="tecnica__testo">{t.sintesi}</span>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="sezione sezione--invito" aria-labelledby="invito-titolo">
-        <div className="contenitore">
-          <div className="invito" data-rivela>
-            <span className="invito__sole" aria-hidden="true" />
-            <h2 id="invito-titolo" className="invito__titolo">
-              Il tuo Percorso, sempre con te
-            </h2>
-            <p className="invito__testo">
-              Nell&apos;Area riservata il Paziente trova la propria Scheda anagrafica, il Piano di attività,
-              gli Esercizi e l&apos;Assistente, che aiuta a orientarsi nel Percorso.
-            </p>
-            <Pulsante a="/accesso" variante="carta">
-              Area riservata
-            </Pulsante>
-          </div>
-        </div>
-      </section>
+      <Invito
+        id="invito-titolo"
+        titolo="Il tuo Percorso, sempre con te"
+        testo="Nell'Area riservata il Paziente trova la propria Scheda anagrafica, il Piano di attività, gli Esercizi e l'Assistente, che aiuta a orientarsi nel Percorso."
+        a="/accesso"
+        etichetta="Area riservata"
+      />
     </>
   )
 }
