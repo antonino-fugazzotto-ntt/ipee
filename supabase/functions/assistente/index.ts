@@ -47,7 +47,10 @@ Deno.serve(async (richiesta) => {
   if (!autorizzazione.startsWith('Bearer ')) return json(richiesta, { errore: 'Accesso richiesto.' }, 401)
 
   // Client con il JWT del chiamante: ogni lettura e scrittura passa dalla RLS.
-  const client = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+  // Nei progetti con le nuove chiavi `SUPABASE_ANON_KEY` può mancare: si usa la
+  // chiave publishable che il client invia nell'header `apikey`.
+  const chiavePubblica = Deno.env.get('SUPABASE_ANON_KEY') || richiesta.headers.get('apikey') || ''
+  const client = createClient(Deno.env.get('SUPABASE_URL')!, chiavePubblica, {
     global: { headers: { Authorization: autorizzazione } },
     auth: { persistSession: false, autoRefreshToken: false },
   })

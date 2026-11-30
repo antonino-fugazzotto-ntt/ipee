@@ -23,7 +23,9 @@ export async function accedi(email: string, password: string): Promise<EsitoAcce
 }
 
 export async function esci(): Promise<void> {
-  await supabase.auth.signOut()
+  // `local`: chiude solo questa sessione. Con il default (`global`) l'uscita di
+  // un visitatore revocherebbe le sessioni di chiunque usi lo stesso account demo.
+  await supabase.auth.signOut({ scope: 'local' })
 }
 
 /** La sessione salvata (sopravvive al refresh), o `null` se non c'è accesso. */
