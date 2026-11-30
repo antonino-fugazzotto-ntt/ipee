@@ -142,11 +142,12 @@ describe('pagina Esercizio', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Una linea al giorno' })).toBeInTheDocument()
   })
 
-  it('non mostra ancora il pulsante per l\'Assistente (arriva con il ticket 06)', async () => {
+  it('offre "Chiedi all\'Assistente" nella colonna dei dettagli', async () => {
     mocks.esercizio.mockResolvedValue(dettaglio())
     apri('e1')
     await screen.findByRole('heading', { level: 1, name: 'Una linea al giorno' })
-    expect(screen.queryByRole('button', { name: /chiedi all'assistente/i })).not.toBeInTheDocument()
+    const fianco = screen.getByRole('complementary', { name: "Dettagli dell'Esercizio" })
+    expect(within(fianco).getByRole('button', { name: "Chiedi all'Assistente" })).toBeInTheDocument()
   })
 })
 

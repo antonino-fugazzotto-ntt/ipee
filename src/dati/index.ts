@@ -1,6 +1,8 @@
 /** Punto d'ingresso del livello di accesso ai dati: le pagine importano solo da qui. */
 export { accedi, esci, sessioneCorrente, onCambioSessione } from './accesso'
 export type { EsitoAccesso } from './accesso'
+export { MESSAGGIO_SESSIONE_SCADUTA, onFineSessione } from './fineSessione'
+export type { MotivoFineSessione } from './fineSessione'
 export { pazienteCorrente, percorsoCorrente } from './paziente'
 export { faseAttuale, oggiIso } from './percorso'
 export { pianoDiAttivita } from './pianoDiAttivita'

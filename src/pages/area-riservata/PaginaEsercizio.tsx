@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { usaAssistente } from '../../components/AssistenteLaterale'
 import { ISTITUTO } from '../../config/istituto'
 import { esercizio, oggiIso, statoEsercizio } from '../../dati'
 import type { DettaglioEsercizio, StatoTemporale } from '../../dati'
@@ -105,6 +106,7 @@ function NonTrovato() {
 
 function Dettaglio({ dettaglio }: { dettaglio: DettaglioEsercizio }) {
   const { esercizio: e, fase, sessione } = dettaglio
+  const { apri } = usaAssistente()
   const oggi = oggiIso()
   const stato = statoEsercizio(e, oggi)
   return (
@@ -153,7 +155,13 @@ function Dettaglio({ dettaglio }: { dettaglio: DettaglioEsercizio }) {
         </div>
 
         <aside className="esercizio__fianco" aria-label="Dettagli dell'Esercizio">
-          {/* Posto del pulsante "Chiedi all'Assistente": lo aggiunge il ticket 06, in cima a questa colonna. */}
+          <button
+            type="button"
+            className="pulsante pulsante--terracotta esercizio__chiedi"
+            onClick={() => apri({ esercizio: { id: e.id, titolo: e.titolo } })}
+          >
+            Chiedi all'Assistente
+          </button>
           <dl className="esercizio__dettagli">
             <div>
               <dt>Scadenza</dt>

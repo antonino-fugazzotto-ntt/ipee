@@ -7,6 +7,13 @@ import '../styles/assistente.css'
 /** Un messaggio come lo mostra la Conversazione: quelli appena scritti non hanno ancora un id del database. */
 type VoceMessaggio = Pick<Messaggio, 'id' | 'ruolo' | 'testo' | 'rispostaDiSicurezza'>
 
+/** Domande proposte quando la Conversazione è vuota: le stesse nella pagina e nel pannello laterale. */
+export const SUGGERIMENTI_ASSISTENTE = [
+  'Qual è la mia prossima Sessione?',
+  "Come si fa l'Esercizio di questa settimana?",
+  'In che Fase sono?',
+] as const
+
 export const NOTA_ASSISTENTE = "L'Assistente non sostituisce il tuo Operatore"
 const LUNGHEZZA_MASSIMA = 2000
 const ERRORE_RETE = "In questo momento non riesco a raggiungere l'Assistente. Riprova tra qualche minuto."

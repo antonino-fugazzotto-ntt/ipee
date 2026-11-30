@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Conversazione } from '../../components/Conversazione'
+import { Conversazione, SUGGERIMENTI_ASSISTENTE } from '../../components/Conversazione'
 import { ISTITUTO } from '../../config/istituto'
 import { conversazioni as leggiConversazioni } from '../../dati'
 import type { Conversazione as DatiConversazione } from '../../dati'
 import '../../styles/assistente.css'
-
-const SUGGERIMENTI = [
-  'Qual è la mia prossima Sessione?',
-  "Come si fa l'Esercizio di questa settimana?",
-  'In che Fase sono?',
-] as const
 
 const FORMATO_DATA = new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })
 
@@ -80,7 +74,7 @@ export function PaginaAssistente() {
         <Conversazione
           conversazioneId={conversazioneId}
           esercizioId={esercizioId}
-          suggerimenti={SUGGERIMENTI}
+          suggerimenti={SUGGERIMENTI_ASSISTENTE}
           onConversazioneCreata={allaCreazione}
         />
       </div>

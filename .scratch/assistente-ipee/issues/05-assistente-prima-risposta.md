@@ -12,7 +12,7 @@
 - [x] La Risposta di sicurezza è un testo unico (contatti dell'Istituto, 112, Telefono Amico Italia) definito in un solo punto
 - [x] Il prompt include le istruzioni di sistema (perimetro, rifiuto di indicazioni cliniche, tono, regola di sicurezza come secondo livello, divieto di rivelare dati di altri Pazienti), la Scheda anagrafica minima, il Piano completo, la descrizione dell'IPEE e lo storico recente
 - [x] La funzione legge i dati con il JWT del chiamante, quindi le RLS valgono anche per l'Assistente
-- [ ] Il modello Gemini è letto da una variabile d'ambiente, con default sul modello Flash più recente del piano gratuito; la chiave è un secret Supabase inserito dall'utente (aperta: manca ancora il secret `GEMINI_API_KEY` e la verifica di una risposta reale di Gemini)
+- [x] Il modello Gemini è letto da una variabile d'ambiente, con default sul modello Flash più recente del piano gratuito; la chiave è un secret Supabase inserito dall'utente (verificata con una risposta reale di Gemini)
 - [x] La pagina Assistente mostra l'indicatore di scrittura e il messaggio cortese in caso di errore
 - [x] I test del gestore (punto di test 1) verificano:
   - le frasi a rischio e le loro varianti danno la Risposta di sicurezza senza chiamare Gemini;

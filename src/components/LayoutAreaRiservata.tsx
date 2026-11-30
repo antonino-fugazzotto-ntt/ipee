@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ISTITUTO } from '../config/istituto'
 import { esci } from '../dati'
+import { AssistenteLaterale } from './AssistenteLaterale'
 import { Simbolo } from './Simbolo'
 
 /** Voci della navigazione dell'Area riservata: ogni ticket aggiunge la sua. */
@@ -15,7 +16,6 @@ const VOCI_AREA = [
 /** Cornice dell'Area riservata: intestazione sobria con navigazione e uscita, visibile in ogni pagina. */
 export function LayoutAreaRiservata() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const [uscita, setUscita] = useState(false)
 
   useEffect(() => {
@@ -24,13 +24,12 @@ export function LayoutAreaRiservata() {
 
   async function alLogout() {
     setUscita(true)
-    // Prima la Home: così la guardia, vedendo cadere la sessione, non ci rimanda al login.
-    navigate('/', { replace: true })
+    // `esci` annuncia l'uscita voluta: la guardia porta alla Home invece che al login.
     await esci()
   }
 
   return (
-    <>
+    <AssistenteLaterale>
       <a className="salta" href="#contenuto">
         Vai al contenuto
       </a>
@@ -58,6 +57,6 @@ export function LayoutAreaRiservata() {
       <footer className="area__piede">
         <div className="contenitore">{ISTITUTO.notaFittizio}</div>
       </footer>
-    </>
+    </AssistenteLaterale>
   )
 }

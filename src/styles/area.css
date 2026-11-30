@@ -427,3 +427,7 @@ button.collegamento {
     grid-template-columns: 1fr auto;
   }
 }
+
+.accesso__scaduta {
+  margin-block: var(--sp-3);
+}

@@ -1,0 +1,270 @@
+/* Assistente in ogni pagina ----------------------------------------------------------------
+ * Pulsante fisso in basso a destra e pannello laterale: drawer a destra su desktop,
+ * a tutto schermo su mobile. La Conversazione è quella di `assistente.css`.
+ */
+
+/* Pulsante fisso ---------------------------------------------------------------------------- */
+.assistente-fisso {
+  position: fixed;
+  right: max(var(--sp-3), env(safe-area-inset-right));
+  bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 3.25rem;
+  padding: 0.7rem 1.4rem;
+  border: 0;
+  border-radius: var(--raggio-pulsante);
+  background: var(--terracotta);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--inchiostro) 28%, transparent);
+  font: inherit;
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  color: var(--sulla-terracotta);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--curva),
+    transform 0.25s var(--curva);
+}
+
+.assistente-fisso:hover {
+  background: var(--terracotta-scura);
+  transform: translateY(-2px);
+}
+
+.assistente-fisso:active {
+  transform: scale(0.98);
+}
+
+.assistente-fisso:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.assistente-fisso__segno {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/* Pannello ------------------------------------------------------------------------------------ */
+.assistente-laterale {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* `display` dichiarato sopra batterebbe l'attributo `hidden`. */
+.assistente-laterale[hidden],
+.assistente-laterale [hidden] {
+  display: none;
+}
+
+.assistente-laterale__sfondo {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--inchiostro) 45%, transparent);
+}
+
+.assistente-laterale__pannello {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(30rem, 100%);
+  height: 100%;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3);
+  background: var(--carta);
+  box-shadow: -0.5rem 0 2rem color-mix(in srgb, var(--inchiostro) 22%, transparent);
+}
+
+.assistente-laterale__pannello:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistente-laterale__pannello {
+    animation: assistente-laterale-entra 0.35s var(--curva);
+  }
+}
+
+@keyframes assistente-laterale-entra {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.assistente-laterale__testa {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-2);
+}
+
+.assistente-laterale__titolo {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  font-weight: 500;
+  line-height: var(--interlinea-titoli);
+  letter-spacing: var(--tracking-titoli);
+}
+
+.assistente-laterale__chiudi {
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 1.5px solid var(--inchiostro);
+  border-radius: var(--raggio-pulsante);
+  background: transparent;
+  font: inherit;
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  color: var(--inchiostro);
+  cursor: pointer;
+}
+
+.assistente-laterale__chiudi:hover {
+  background: var(--salvia-chiara);
+}
+
+.assistente-laterale__azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--carta-scura);
+}
+
+.assistente-laterale__azione {
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  color: var(--inchiostro);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.assistente-laterale__azione:hover {
+  color: var(--terracotta-scura);
+}
+
+.assistente-laterale__focus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-left: 4px solid var(--salvia-scura);
+  background: var(--salvia-chiara);
+  font-size: var(--passo-piccolo);
+}
+
+.assistente-laterale__togli {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  color: var(--inchiostro);
+  cursor: pointer;
+}
+
+.assistente-laterale__storico {
+  flex: 1;
+  min-height: 0;
+  padding-block: var(--sp-2);
+  overflow-y: auto;
+}
+
+.assistente-laterale__storico ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistente-laterale__voce {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--passo-piccolo);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.assistente-laterale__voce:hover {
+  background: var(--salvia-chiara);
+}
+
+.assistente-laterale__voce[aria-current='true'] {
+  border-left-color: var(--terracotta);
+  font-weight: 600;
+}
+
+.assistente-laterale__data,
+.assistente-laterale__vuoto {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--inchiostro-tenue);
+}
+
+.assistente-laterale__conversazione {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Il pannello è stretto: messaggi a tutta larghezza e Invia sotto il campo. */
+.assistente-laterale .assistente-messaggio {
+  max-width: 100%;
+  padding: var(--sp-3);
+}
+
+.assistente-laterale .assistente-messaggio__testo {
+  font-size: var(--passo-piccolo);
+}
+
+.assistente-laterale .assistente-compositore__riga {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Mobile: a tutto schermo. */
+@media (max-width: 760px) {
+  .assistente-laterale__pannello {
+    width: 100%;
+    padding-inline: var(--sp-3);
+    box-shadow: none;
+  }
+}
+
+/* Nella pagina Esercizio ---------------------------------------------------------------------- */
+.esercizio__chiedi {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}

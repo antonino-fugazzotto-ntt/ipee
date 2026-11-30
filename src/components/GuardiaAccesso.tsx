@@ -4,6 +4,7 @@ import { usaSessione } from './Sessione'
 /**
  * Protegge le rotte dell'Area riservata: senza accesso rimanda al login,
  * ricordando la pagina richiesta per tornarci dopo l'accesso.
+ * Dopo un'uscita voluta porta alla Home; dopo una sessione scaduta al login, con il messaggio.
  */
 export function GuardiaAccesso() {
   const sessione = usaSessione()
@@ -17,7 +18,8 @@ export function GuardiaAccesso() {
     )
   }
   if (sessione.stato === 'anonimo') {
-    return <Navigate to="/accesso" replace state={{ da: posizione.pathname }} />
+    if (sessione.motivo === 'uscita') return <Navigate to="/" replace />
+    return <Navigate to="/accesso" replace state={{ da: posizione.pathname, scaduta: sessione.motivo === 'scaduta' }} />
   }
   return <Outlet />
 }

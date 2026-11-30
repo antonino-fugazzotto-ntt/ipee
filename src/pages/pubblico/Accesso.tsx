@@ -4,10 +4,12 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { Simbolo } from '../../components/Simbolo'
 import { usaSessione } from '../../components/Sessione'
 import { ISTITUTO } from '../../config/istituto'
-import { CREDENZIALI_DEMO, accedi } from '../../dati'
+import { CREDENZIALI_DEMO, MESSAGGIO_SESSIONE_SCADUTA, accedi } from '../../dati'
 
 interface StatoNavigazione {
   da?: string
+  /** Si arriva qui perché la sessione è scaduta o è stata revocata. */
+  scaduta?: boolean
 }
 
 /** Accesso del Paziente. Nessuna registrazione: gli account li crea l'Istituto. */
@@ -19,8 +21,10 @@ export function Accesso() {
   const [errore, setErrore] = useState<string | null>(null)
   const [invio, setInvio] = useState(false)
 
+  const stato = posizione.state as StatoNavigazione | null
+
   if (sessione.stato === 'autenticato') {
-    const destinazione = (posizione.state as StatoNavigazione | null)?.da ?? '/area-riservata'
+    const destinazione = stato?.da ?? '/area-riservata'
     return <Navigate to={destinazione} replace />
   }
 
@@ -48,6 +52,12 @@ export function Accesso() {
             Entra con l'email e la password che l'Istituto ti ha consegnato. La registrazione dal sito non è
             prevista: i profili li crea l'Équipe al momento dell'iscrizione.
           </p>
+
+          {stato?.scaduta && (
+            <p className="modulo__errore accesso__scaduta" role="alert">
+              {MESSAGGIO_SESSIONE_SCADUTA}
+            </p>
+          )}
 
           <form className="modulo" onSubmit={alInvio} noValidate>
             <div className="modulo__campo">
