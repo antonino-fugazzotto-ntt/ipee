@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import seedSql from '../supabase/seed.sql?raw'
 import { EQUIPE } from '../src/config/equipe'
 import { TECNICHE } from '../src/config/metodo'
 
@@ -7,7 +6,7 @@ import { TECNICHE } from '../src/config/metodo'
  * Il catalogo (Tecniche espressive e Operatori) vive due volte: in `src/config/` per le pagine
  * pubbliche e in `supabase/seed.sql` per il Piano di attività. Questo test impedisce che divergano.
  */
-const seed = readFileSync(resolve(process.cwd(), 'supabase/seed.sql'), 'utf8').replace(/\r\n/g, '\n')
+const seed = seedSql.replace(/\r\n/g, '\n')
 
 function riga(valori: readonly string[]): string {
   return `(${valori.map((v) => `'${v.replaceAll("'", "''")}'`).join(', ')})`
