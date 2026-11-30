@@ -20,6 +20,14 @@ export { esercizio } from './esercizio'
 export type { DettaglioEsercizio, SessioneCollegata } from './esercizio'
 export { schedaAnagrafica } from './schedaAnagrafica'
 export type { SchedaAnagrafica } from './schedaAnagrafica'
+export { conversazioni, inviaMessaggio, messaggi } from './assistente'
+export type {
+  Conversazione,
+  Messaggio,
+  RichiestaMessaggio,
+  RispostaAssistente,
+  RuoloMessaggio,
+} from './assistente'
 export { CREDENZIALI_DEMO } from './credenzialiDemo'
 export type { CredenzialiDemo } from './credenzialiDemo'
 export type * from './tipi'

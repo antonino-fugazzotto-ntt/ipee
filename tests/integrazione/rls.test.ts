@@ -262,3 +262,101 @@ describe('livello di accesso ai dati, con login reale', () => {
     expect(esito).toEqual({ ok: false, messaggio: expect.stringMatching(/non sono corrette/i) })
   })
 })
+
+// Ticket 05: Conversazioni e Messaggi dell'Assistente -------------------------------------
+// Nessun client può cancellare: le righe di prova hanno il prefisso "[test-rls]" e le ripulisce `npm run reseed`.
+describe.each([
+  ['Giulia', GIULIA, MARCO],
+  ['Marco', MARCO, GIULIA],
+])('RLS Conversazioni e Messaggi: %s', (_nome, io: Demo, altro: Demo) => {
+  let client: SupabaseClient
+  let clientAltro: SupabaseClient
+  let miaConversazioneId: string
+  let altruiConversazioneId: string
+
+  beforeAll(async () => {
+    client = await clientAutenticato(io)
+    clientAltro = await clientAutenticato(altro)
+
+    const mia = await client
+      .from('conversazioni')
+      .insert({ paziente_id: io.pazienteId, titolo: `[test-rls] di ${io.credenziali.email}` })
+      .select('id')
+      .single()
+    expect(mia.error).toBeNull()
+    miaConversazioneId = mia.data!.id
+
+    const altrui = await clientAltro
+      .from('conversazioni')
+      .insert({ paziente_id: altro.pazienteId, titolo: `[test-rls] di ${altro.credenziali.email}` })
+      .select('id')
+      .single()
+    expect(altrui.error).toBeNull()
+    altruiConversazioneId = altrui.data!.id
+
+    const messaggio = await clientAltro
+      .from('messaggi')
+      .insert({ conversazione_id: altruiConversazioneId, ruolo: 'paziente', testo: 'Messaggio privato' })
+    expect(messaggio.error).toBeNull()
+  })
+
+  it('crea e legge le proprie Conversazioni e i propri Messaggi', async () => {
+    const messaggio = await client
+      .from('messaggi')
+      .insert({ conversazione_id: miaConversazioneId, ruolo: 'assistente', testo: 'Ciao', risposta_di_sicurezza: true })
+    expect(messaggio.error).toBeNull()
+
+    const conversazioni = await righe(client, 'conversazioni', ['id', miaConversazioneId])
+    expect(conversazioni).toHaveLength(1)
+    const messaggi = await righe(client, 'messaggi', ['conversazione_id', miaConversazioneId])
+    expect(messaggi).toHaveLength(1)
+    expect(messaggi[0]).toMatchObject({ ruolo: 'assistente', testo: 'Ciao', risposta_di_sicurezza: true })
+  })
+
+  it("non legge le Conversazioni né i Messaggi dell'altro Paziente, nemmeno chiedendoli per id", async () => {
+    expect(await righe(client, 'conversazioni', ['id', altruiConversazioneId])).toHaveLength(0)
+    expect(await righe(client, 'messaggi', ['conversazione_id', altruiConversazioneId])).toHaveLength(0)
+
+    const tutte = await righe(client, 'conversazioni')
+    expect(tutte.every((c) => c.paziente_id === io.pazienteId)).toBe(true)
+  })
+
+  it("non inserisce Messaggi in una Conversazione altrui né ne crea a nome dell'altro Paziente", async () => {
+    const messaggio = await client
+      .from('messaggi')
+      .insert({ conversazione_id: altruiConversazioneId, ruolo: 'paziente', testo: 'Intruso' })
+    expect(messaggio.error).not.toBeNull()
+
+    const conversazione = await client
+      .from('conversazioni')
+      .insert({ paziente_id: altro.pazienteId, titolo: '[test-rls] a nome altrui' })
+    expect(conversazione.error).not.toBeNull()
+
+    // L'altro Paziente vede ancora solo il suo messaggio.
+    expect(await righe(clientAltro, 'messaggi', ['conversazione_id', altruiConversazioneId])).toHaveLength(1)
+  })
+
+  it('non modifica né cancella Conversazioni e Messaggi, nemmeno i propri', async () => {
+    const modificaConversazione = await client.from('conversazioni').update({ titolo: 'Manomessa' }).eq('id', miaConversazioneId)
+    expect(modificaConversazione.error).not.toBeNull()
+    const cancellaConversazione = await client.from('conversazioni').delete().eq('id', miaConversazioneId)
+    expect(cancellaConversazione.error).not.toBeNull()
+    const modificaMessaggio = await client.from('messaggi').update({ testo: 'Manomesso' }).eq('conversazione_id', miaConversazioneId)
+    expect(modificaMessaggio.error).not.toBeNull()
+    const cancellaMessaggio = await client.from('messaggi').delete().eq('conversazione_id', miaConversazioneId)
+    expect(cancellaMessaggio.error).not.toBeNull()
+  })
+})
+
+describe('RLS Conversazioni e Messaggi: client anonimo', () => {
+  // Ad `anon` sono revocati tutti i permessi: la lettura è rifiutata (o, al peggio, vuota).
+  it.each(['conversazioni', 'messaggi'])('non legge nessuna riga di %s', async (tabella) => {
+    const { data, error } = await nuovoClient().from(tabella).select('*')
+    expect(error !== null || (data ?? []).length === 0).toBe(true)
+  })
+
+  it('non può inserire', async () => {
+    const { error } = await nuovoClient().from('conversazioni').insert({ paziente_id: GIULIA.pazienteId, titolo: '[test-rls] anonimo' })
+    expect(error).not.toBeNull()
+  })
+})

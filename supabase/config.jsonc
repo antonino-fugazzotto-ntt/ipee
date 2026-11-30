@@ -465,6 +465,12 @@
     // },
   },
 
+  "functions": {
+    // Ticket 05: il gateway non verifica il JWT, altrimenti la richiesta CORS di preflight
+    // (senza credenziali) verrebbe respinta. La funzione verifica il login con auth.getUser().
+    "assistente": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

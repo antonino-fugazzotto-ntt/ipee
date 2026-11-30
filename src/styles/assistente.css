@@ -1,0 +1,366 @@
+/* Assistente -----------------------------------------------------------------------
+ * Conversazione (riusabile: pagina a schermo intero e pannello laterale) e pagina.
+ * Segno distintivo: i messaggi del Paziente sono blocchi di carta scura allineati a
+ * destra, quelli dell'Assistente sono testo su salvia chiara allineato a sinistra;
+ * la Risposta di sicurezza ha un filo terracotta pieno e un'etichetta in testo.
+ */
+
+/* Conversazione ------------------------------------------------------------------- */
+.assistente-conversazione {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+  height: 100%;
+  background: var(--carta);
+}
+
+.assistente-conversazione__elenco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  padding: var(--sp-4) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.assistente-conversazione__stato {
+  color: var(--inchiostro-tenue);
+  font-size: var(--passo-piccolo);
+}
+
+.assistente-conversazione__vuota {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: 38rem;
+  margin-block: auto;
+  font-size: var(--passo-testo);
+  color: var(--inchiostro-tenue);
+}
+
+.assistente-conversazione__saluto {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-titoli);
+  color: var(--inchiostro);
+}
+
+.assistente-conversazione__suggerimenti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistente-conversazione__suggerimento {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border: 1.5px solid var(--inchiostro);
+  border-radius: var(--raggio-pulsante);
+  background: transparent;
+  font: inherit;
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  color: var(--inchiostro);
+  cursor: pointer;
+  transition: background-color 0.25s var(--curva);
+}
+
+.assistente-conversazione__suggerimento:hover:not(:disabled) {
+  background: var(--salvia-chiara);
+}
+
+.assistente-conversazione__suggerimento:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.assistente-conversazione__avviso {
+  margin: 0 0 var(--sp-2);
+  padding: var(--sp-3);
+  border-left: 4px solid var(--terracotta);
+  background: color-mix(in srgb, var(--terracotta) 10%, var(--carta));
+  font-size: var(--passo-piccolo);
+  font-weight: 500;
+}
+
+/* Messaggi ---------------------------------------------------------------------------- */
+.assistente-messaggio {
+  display: grid;
+  gap: var(--sp-1);
+  max-width: min(42rem, 92%);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.assistente-messaggio__autore {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--inchiostro-tenue);
+}
+
+.assistente-messaggio__testo {
+  font-size: var(--passo-testo);
+  line-height: var(--interlinea-testo);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.assistente-messaggio--paziente {
+  align-self: flex-end;
+  background: var(--carta-scura);
+}
+
+.assistente-messaggio--assistente {
+  align-self: flex-start;
+  background: var(--salvia-chiara);
+}
+
+.assistente-messaggio--assistente .assistente-messaggio__autore {
+  color: var(--salvia-scura);
+}
+
+.assistente-messaggio--sicurezza {
+  border-left: 6px solid var(--terracotta);
+  background: color-mix(in srgb, var(--terracotta) 12%, var(--carta));
+}
+
+.assistente-messaggio--sicurezza .assistente-messaggio__autore {
+  color: var(--terracotta-scura);
+}
+
+/* Indicatore di scrittura -------------------------------------------------------------- */
+.assistente-scrittura {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.assistente-scrittura__punti {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.assistente-scrittura__punti span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--salvia-scura);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistente-scrittura__punti span {
+    animation: assistente-punto 1.2s ease-in-out infinite;
+  }
+
+  .assistente-scrittura__punti span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .assistente-scrittura__punti span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes assistente-punto {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-0.25rem);
+  }
+}
+
+/* Compositore --------------------------------------------------------------------------- */
+.assistente-compositore {
+  display: grid;
+  gap: var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--carta-scura);
+}
+
+.assistente-compositore__etichetta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.assistente-compositore__riga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  align-items: end;
+}
+
+.assistente-compositore__campo {
+  min-height: 3.5rem;
+  max-height: 10rem;
+  padding: 0.7rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--inchiostro);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--passo-testo);
+  color: inherit;
+  resize: vertical;
+}
+
+.assistente-compositore__campo:focus-visible {
+  outline-offset: 4px;
+}
+
+.assistente-compositore .pulsante {
+  min-width: 7rem;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.assistente-compositore .pulsante:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.assistente-compositore__nota {
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+/* Pagina a schermo intero ---------------------------------------------------------------- */
+.assistente-pagina {
+  padding-block: var(--sp-4);
+}
+
+.assistente-pagina__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  column-gap: var(--sp-6);
+  /* Quasi tutta l'altezza dello schermo: l'elenco dei messaggi scorre al suo interno. */
+  height: calc(100svh - var(--altezza-header) - var(--sp-5));
+  min-height: 28rem;
+}
+
+.assistente-pagina__lato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.assistente-pagina__etichetta {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--salvia-scura);
+}
+
+.assistente-pagina__titolo {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  font-weight: 500;
+  line-height: var(--interlinea-titoli);
+  letter-spacing: var(--tracking-titoli);
+}
+
+.assistente-pagina__nuova {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.assistente-pagina__elenco {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistente-pagina__voce {
+  display: grid;
+  gap: 0.15rem;
+  width: 100%;
+  padding: var(--sp-2) 0 var(--sp-2) var(--sp-3);
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.assistente-pagina__voce:hover {
+  background: var(--salvia-chiara);
+}
+
+.assistente-pagina__voce[aria-current='true'] {
+  border-left-color: var(--terracotta);
+  font-weight: 600;
+}
+
+.assistente-pagina__voce-titolo {
+  font-size: var(--passo-piccolo);
+  overflow-wrap: anywhere;
+}
+
+.assistente-pagina__voce-data {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--inchiostro-tenue);
+}
+
+@media (max-width: 760px) {
+  .assistente-pagina__corpo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    row-gap: var(--sp-3);
+    height: calc(100svh - var(--altezza-header) - var(--sp-4));
+  }
+
+  .assistente-pagina__lato {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    max-height: 7rem;
+  }
+
+  .assistente-pagina__etichetta {
+    display: none;
+  }
+
+  .assistente-pagina__lato nav {
+    flex-basis: 100%;
+  }
+
+  .assistente-pagina__titolo {
+    margin-right: auto;
+  }
+
+  .assistente-messaggio {
+    max-width: 100%;
+  }
+
+  .assistente-compositore__riga {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

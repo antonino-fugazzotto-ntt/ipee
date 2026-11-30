@@ -382,3 +382,7 @@ upsert as (
     scadenza = excluded.scadenza
 )
 delete from public.esercizi where id not in (select id from righe);
+
+-- Ticket 05: i test RLS creano Conversazioni di prova che nessun client può cancellare
+-- (titolo con il prefisso "[test-rls]"): il seed le ripulisce a ogni `npm run reseed`.
+delete from public.conversazioni where titolo like '[test-rls]%';

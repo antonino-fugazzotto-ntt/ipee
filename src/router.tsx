@@ -11,6 +11,7 @@ import { Panoramica } from './pages/area-riservata/Panoramica'
 import { Piano } from './pages/area-riservata/Piano'
 import { PaginaEsercizio } from './pages/area-riservata/PaginaEsercizio'
 import { Scheda } from './pages/area-riservata/Scheda'
+import { PaginaAssistente } from './pages/area-riservata/PaginaAssistente'
 import { RadiceSessione } from './components/Sessione'
 import { GuardiaAccesso } from './components/GuardiaAccesso'
 import { LayoutAreaRiservata } from './components/LayoutAreaRiservata'
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
               { path: 'piano', element: <Piano /> },
               { path: 'esercizi/:id', element: <PaginaEsercizio /> },
               { path: 'scheda', element: <Scheda /> },
+              { path: 'assistente', element: <PaginaAssistente /> },
               { path: '*', element: <AreaRiservata /> },
             ],
           },
