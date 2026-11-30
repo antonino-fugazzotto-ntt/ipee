@@ -1,0 +1,60 @@
+/*
+ * Token visivi dell'Istituto Aurora: unico punto di verità per colori, font,
+ * scala tipografica e spaziature. Tutto il resto del CSS usa solo questi nomi.
+ *
+ * Direzione: tono editoriale caldo, titoli in serif e testo in sans sobria;
+ * palette carta / salvia / terracotta. Il motivo è il semicerchio (il sole che
+ * sorge: "Aurora") che ritorna a scale molto diverse.
+ */
+:root {
+  /* Colori ------------------------------------------------------------ */
+  --carta: #f2f0ea;
+  --carta-scura: #e7e4db;
+  --inchiostro: #1d2923;
+  --inchiostro-tenue: #4a5851;
+  --salvia: #a8b8a2;
+  --salvia-chiara: #d9e1d3;
+  --salvia-scura: #3f5a47;
+  --terracotta: #b5502d;
+  --terracotta-scura: #8e3a1d;
+  --sulla-terracotta: #fbf8f1;
+  --focus: #1d2923;
+
+  /* Font --------------------------------------------------------------- */
+  --font-titoli: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-testo: 'Hanken Grotesk', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Scala tipografica (cinque gradini) ---------------------------------- */
+  --passo-piccolo: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --passo-testo: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --passo-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --passo-titolo: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+  --passo-display: clamp(2.5rem, 1rem + 6.2vw, 6.25rem);
+
+  --interlinea-testo: 1.55;
+  --interlinea-titoli: 1.02;
+  --tracking-titoli: -0.025em;
+
+  /* Spaziature ------------------------------------------------------------ */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 1rem;
+  --sp-4: 1.5rem;
+  --sp-5: 2.5rem;
+  --sp-6: 4rem;
+  --sp-7: 6rem;
+  --sp-sezione: clamp(4.5rem, 3rem + 7vw, 9.5rem);
+
+  /* Impaginazione ------------------------------------------------------------ */
+  --margine: clamp(1rem, 0.4rem + 3vw, 3rem);
+  --larghezza-max: 1680px;
+  --colonne: 12;
+  --gap: clamp(1rem, 0.5rem + 1.6vw, 2rem);
+  --altezza-header: 4.75rem;
+  --misura-testo: 62ch;
+
+  /* Forma e movimento ----------------------------------------------------------- */
+  --raggio-pulsante: 999px; /* la pillola: un'unica forma per i pulsanti */
+  --durata: 0.7s;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

@@ -1,0 +1,363 @@
+/* Hero: il sole che sorge --------------------------------------------------- */
+.hero {
+  --d: min(78svh, 46vw);
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100svh - var(--altezza-header));
+  padding-top: clamp(2rem, 8svh, 5.5rem);
+  padding-bottom: var(--sp-6);
+}
+
+.hero__alba {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Tre semicerchi concentrici, tagliati dal bordo inferiore: un solo motivo a tre scale. */
+.hero__disco {
+  --k: 1;
+  position: absolute;
+  left: calc(77% - var(--d) * var(--k) / 2);
+  bottom: calc(var(--d) * var(--k) / -2);
+  width: calc(var(--d) * var(--k));
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.hero__disco--esterno {
+  --k: 1.7;
+  background: var(--salvia-chiara);
+}
+
+.hero__disco--medio {
+  --k: 1.32;
+  background: var(--salvia);
+}
+
+.hero__disco--sole {
+  --k: 1;
+  background: var(--terracotta);
+}
+
+.hero__corpo {
+  position: relative;
+}
+
+.hero__titolo {
+  max-width: 8.6em;
+  font-size: var(--passo-display);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.hero__frase {
+  max-width: 34rem;
+  margin-top: var(--sp-5);
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.hero__azioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  margin-top: var(--sp-5);
+}
+
+/* Cos'è l'IPEE --------------------------------------------------------------- */
+.ipee {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-6);
+  align-items: start;
+}
+
+.ipee__apertura {
+  grid-column: 1 / span 6;
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.dichiarazione {
+  max-width: 26em;
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  line-height: 1.35;
+}
+
+.ipee__voci {
+  grid-column: 8 / -1;
+  display: grid;
+  gap: var(--sp-5);
+  padding-top: 0.6rem;
+}
+
+.voce {
+  display: grid;
+  gap: var(--sp-2);
+  font-size: var(--passo-testo);
+  max-width: 34rem;
+}
+
+.voce__titolo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-testo);
+  font-size: var(--passo-testo);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+/* Il semicerchio come segnalibro dei punti elenco */
+.voce__titolo::before,
+.tecnica__nome::before {
+  content: '';
+  flex: none;
+  width: 1.1rem;
+  height: 0.55rem;
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: var(--terracotta);
+}
+
+/* Tecniche espressive ----------------------------------------------------------- */
+.tecniche {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-5);
+  align-items: start;
+}
+
+.tecniche__titolo {
+  grid-column: 1 / span 4;
+  max-width: 7em;
+}
+
+.tecniche__elenco {
+  grid-column: 6 / -1;
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.tecnica {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--sp-2) var(--gap);
+}
+
+.tecnica:nth-child(even) {
+  padding-left: 12%;
+}
+
+.tecnica__nome {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  font-family: var(--font-titoli);
+  font-size: var(--passo-titolo);
+  line-height: 1;
+  letter-spacing: var(--tracking-titoli);
+}
+
+.tecnica__nome::before {
+  width: 1.6rem;
+  height: 0.8rem;
+  border-radius: 1.6rem 1.6rem 0 0;
+  margin-bottom: 0.45em;
+  background: var(--salvia-scura);
+}
+
+.tecnica__testo {
+  max-width: 24rem;
+  padding-bottom: 0.3rem;
+}
+
+/* Invito all'Area riservata -------------------------------------------------------- */
+.sezione--invito {
+  padding-top: 0;
+}
+
+.invito {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: start;
+  min-height: 26rem;
+  padding: clamp(1.75rem, 5vw, 4.5rem);
+  background: var(--terracotta);
+  color: var(--sulla-terracotta);
+}
+
+.invito > * {
+  position: relative;
+}
+
+.invito__sole {
+  position: absolute;
+  right: -8%;
+  bottom: -62%;
+  width: min(60%, 44rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--terracotta-scura);
+}
+
+.invito__titolo {
+  max-width: 11em;
+  font-size: var(--passo-titolo);
+}
+
+.invito__testo {
+  max-width: 34rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+/* Rivelazione all'ingresso (solo se lo script è attivo e il movimento è ammesso) -- */
+@media (prefers-reduced-motion: no-preference) {
+  .anim [data-rivela] {
+    opacity: 0;
+    transform: translateY(26px);
+    transition:
+      opacity var(--durata) var(--curva),
+      transform var(--durata) var(--curva);
+  }
+
+  .anim [data-rivela].visto {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ipee__voci .voce:nth-child(2),
+  .tecniche__elenco .tecnica:nth-child(2) {
+    transition-delay: 0.08s;
+  }
+
+  .ipee__voci .voce:nth-child(3),
+  .tecniche__elenco .tecnica:nth-child(3) {
+    transition-delay: 0.16s;
+  }
+
+  .tecniche__elenco .tecnica:nth-child(4) {
+    transition-delay: 0.24s;
+  }
+
+  @keyframes sorge {
+    from {
+      transform: translateY(46%);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes sale {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero__disco {
+    animation: sorge 1.4s var(--curva) backwards;
+  }
+
+  .hero__disco--medio {
+    animation-delay: 0.1s;
+  }
+
+  .hero__disco--sole {
+    animation-delay: 0.2s;
+  }
+
+  .hero__titolo,
+  .hero__frase,
+  .hero__azioni {
+    animation: sale 0.9s var(--curva) backwards;
+  }
+
+  .hero__frase {
+    animation-delay: 0.12s;
+  }
+
+  .hero__azioni {
+    animation-delay: 0.24s;
+  }
+
+  .invito__sole {
+    transition: transform 1.2s var(--curva);
+  }
+
+  .invito:hover .invito__sole {
+    transform: translateY(-6%);
+  }
+}
+
+/* Telefono ----------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .hero {
+    --d: min(118vw, 56svh);
+    min-height: calc(100svh - 7.5rem);
+    padding-top: var(--sp-5);
+    padding-bottom: calc(var(--d) * 0.74);
+  }
+
+  .hero__disco {
+    left: calc(50% - var(--d) * var(--k) / 2);
+  }
+
+  .hero__disco--esterno {
+    --k: 1.45;
+  }
+
+  .hero__disco--medio {
+    --k: 1.2;
+  }
+
+  .ipee__apertura,
+  .ipee__voci {
+    grid-column: 1 / -1;
+  }
+
+  .tecnica {
+    grid-template-columns: 1fr;
+  }
+
+  .tecnica:nth-child(even) {
+    padding-left: 0;
+  }
+
+  .invito__sole {
+    width: 90%;
+    right: -30%;
+    bottom: -45%;
+  }
+}
+
+@media (max-width: 900px) {
+  .tecniche__titolo {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+
+  .tecniche__elenco {
+    grid-column: 3 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .tecniche__elenco {
+    grid-column: 1 / -1;
+  }
+}
