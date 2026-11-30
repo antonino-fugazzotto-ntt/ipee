@@ -9,6 +9,8 @@ import { CREDENZIALI_DEMO } from '../../src/dati/credenzialiDemo'
 import { accedi, esci } from '../../src/dati/accesso'
 import { pazienteCorrente, percorsoCorrente } from '../../src/dati/paziente'
 import { pianoDiAttivita } from '../../src/dati/pianoDiAttivita'
+import { esercizio } from '../../src/dati/esercizio'
+import { schedaAnagrafica } from '../../src/dati/schedaAnagrafica'
 import { eserciziDelPiano, esercizioInCorso, prossimaSessione, sessioniDelPiano } from '../../src/dati/piano'
 
 const URL = import.meta.env.VITE_SUPABASE_URL
@@ -102,6 +104,16 @@ describe.each([
   it("non legge Sessioni né Esercizi dell'altro Paziente, nemmeno chiedendoli per id", async () => {
     expect(await righe(client, 'sessioni', ['id', altro.sessioneId])).toHaveLength(0)
     expect(await righe(client, 'esercizi', ['id', altro.esercizioId])).toHaveLength(0)
+  })
+
+  it("non legge la Scheda anagrafica dell'altro Paziente, né per id né per email", async () => {
+    const perId = await client.from('pazienti').select('nome, cognome, email, telefono, citta').eq('id', altro.pazienteId)
+    expect(perId.error).toBeNull()
+    expect(perId.data).toHaveLength(0)
+
+    const perEmail = await client.from('pazienti').select('*').eq('email', altro.credenziali.email)
+    expect(perEmail.error).toBeNull()
+    expect(perEmail.data).toHaveLength(0)
   })
 
   it('legge i cataloghi: 4 Tecniche espressive e 6 Operatori', async () => {
@@ -214,6 +226,35 @@ describe('livello di accesso ai dati, con login reale', () => {
     expect(prossimaSessione(sessioniDelPiano(piano))).not.toBeNull()
     expect(esercizioInCorso(eserciziDelPiano(piano))).not.toBeNull()
     await esci()
+  })
+
+  it("Esercizio e Scheda anagrafica: ognuno vede i propri, mai quelli dell'altro", async () => {
+    for (const [io, altro] of [
+      [GIULIA, MARCO],
+      [MARCO, GIULIA],
+    ] as const) {
+      const esito = await accedi(io.credenziali.email, io.credenziali.password)
+      expect(esito.ok).toBe(true)
+
+      // L'Esercizio proprio arriva con Fase, Tecnica e Sessione collegata.
+      const mio = await esercizio(io.esercizioId)
+      expect(mio?.esercizio.id).toBe(io.esercizioId)
+      expect(mio?.esercizio.istruzioni.length).toBeGreaterThanOrEqual(4)
+      expect(mio?.esercizio.tecnica.nome).toEqual(expect.any(String))
+      expect(mio?.fase.nome).toEqual(expect.any(String))
+      expect(mio?.sessione?.titolo).toEqual(expect.any(String))
+
+      // Quello dell'altro Paziente è "non trovato" (null), non un errore; così anche un id inventato.
+      expect(await esercizio(altro.esercizioId)).toBeNull()
+      expect(await esercizio('non-un-uuid')).toBeNull()
+
+      const scheda = await schedaAnagrafica()
+      expect(scheda?.paziente.id).toBe(io.pazienteId)
+      expect(scheda?.paziente.email).toBe(io.credenziali.email)
+      expect(scheda?.dataInizioPercorso).toEqual(expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/))
+      expect(scheda?.operatore).toMatchObject({ nome: expect.any(String), ruolo: expect.any(String) })
+      await esci()
+    }
   })
 
   it('con password sbagliata dà un errore in italiano', async () => {

@@ -1,0 +1,235 @@
+/* Esercizio e Scheda anagrafica ------------------------------------------------------
+ * Pagine di lettura: una colonna di testo ampia e una colonna stretta di dettagli.
+ * Stesso vocabolario del Piano (segno tondo tratteggiato per l'Esercizio, etichetta di
+ * stato in testo): il colore non è mai l'unico segnale.
+ */
+.esercizio,
+.scheda {
+  padding-block: var(--sp-6) var(--sp-sezione);
+}
+
+.esercizio__indietro {
+  display: inline-block;
+  margin-bottom: var(--sp-5);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+.esercizio__etichetta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--salvia-scura);
+}
+
+.esercizio__titolo {
+  max-width: 14em;
+  font-size: var(--passo-titolo);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.esercizio__intro {
+  max-width: 38rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.esercizio__apertura,
+.scheda__apertura {
+  display: grid;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.esercizio__stato--in-corso {
+  color: var(--terracotta-scura);
+}
+
+/* Corpo: testo + fianco ------------------------------------------------------------------ */
+.esercizio__corpo {
+  display: grid;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+@media (min-width: 60rem) {
+  .esercizio__corpo {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    gap: var(--sp-7);
+  }
+}
+
+.esercizio__testo {
+  display: grid;
+  gap: var(--sp-5);
+  max-width: var(--misura-testo);
+}
+
+.esercizio__sezione {
+  margin-bottom: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 2px solid var(--inchiostro);
+  font-size: var(--passo-lead);
+  letter-spacing: -0.02em;
+}
+
+.esercizio__sezione--piccola {
+  font-size: var(--passo-testo);
+}
+
+.esercizio__paragrafo {
+  line-height: 1.5;
+}
+
+/* Passi numerati ------------------------------------------------------------------------- */
+.esercizio__passi {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.esercizio__passo {
+  position: relative;
+  min-height: 2.25rem;
+  padding-left: 3.25rem;
+  line-height: 1.5;
+  counter-increment: passo;
+}
+
+.esercizio__passo::before {
+  content: counter(passo);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--terracotta-scura);
+  border-radius: 50%;
+  font-family: var(--font-titoli);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--terracotta-scura);
+}
+
+/* Fianco -------------------------------------------------------------------------------------- */
+.esercizio__fianco {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border: 2px dashed var(--terracotta-scura);
+  background: var(--carta);
+}
+
+.esercizio__dettagli,
+.scheda__dati {
+  display: grid;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.esercizio__dettagli dt,
+.scheda__dati dt {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--inchiostro-tenue);
+}
+
+.esercizio__dettagli dd,
+.scheda__dati dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.esercizio__sessione {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  background: var(--salvia-chiara);
+}
+
+.esercizio__sessione .esercizio__sezione {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.esercizio__sessione-titolo {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  line-height: 1.1;
+}
+
+.esercizio__sessione-data {
+  font-size: var(--passo-piccolo);
+}
+
+.esercizio__sessione-link {
+  margin-top: var(--sp-1);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+/* Non trovato ----------------------------------------------------------------------------------- */
+.esercizio__non-trovato {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  max-width: 40rem;
+}
+
+/* Scheda anagrafica ------------------------------------------------------------------------------- */
+.scheda__gruppi {
+  display: grid;
+  gap: var(--sp-5);
+  max-width: 44rem;
+}
+
+.scheda__dati {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--sp-3) var(--sp-5);
+}
+
+.scheda__dati dd {
+  font-size: var(--passo-testo);
+}
+
+.scheda__ruolo {
+  display: block;
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.scheda__nota {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 44rem;
+  margin-top: var(--sp-6);
+  padding: var(--sp-4);
+  border-left: 4px solid var(--salvia-scura);
+  background: var(--salvia-chiara);
+}
+
+.scheda__nota .esercizio__sezione {
+  border-top: 0;
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.scheda__recapiti {
+  display: grid;
+  gap: var(--sp-1);
+  font-size: var(--passo-piccolo);
+}

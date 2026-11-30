@@ -4,11 +4,11 @@
 
 **Blocked by:** 03 (Piano di attività)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] La pagina Esercizio mostra tutti i campi previsti, con i passi numerati
-- [ ] La Sessione collegata, se presente, è mostrata con un link al Piano
-- [ ] Aprire l'id di un Esercizio di un altro Paziente mostra "non trovato", non un errore tecnico
-- [ ] La Scheda anagrafica è in sola lettura e ha la nota sulle modifiche
-- [ ] Le voci di navigazione dell'Area riservata includono Scheda anagrafica e Piano
-- [ ] Il test RLS verifica che un Paziente non legga la Scheda anagrafica dell'altro
+- [x] La pagina Esercizio mostra tutti i campi previsti, con i passi numerati
+- [x] La Sessione collegata, se presente, è mostrata con un link al Piano
+- [x] Aprire l'id di un Esercizio di un altro Paziente mostra "non trovato", non un errore tecnico
+- [x] La Scheda anagrafica è in sola lettura e ha la nota sulle modifiche
+- [x] Le voci di navigazione dell'Area riservata includono Scheda anagrafica e Piano
+- [x] Il test RLS verifica che un Paziente non legga la Scheda anagrafica dell'altro

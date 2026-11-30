@@ -8,6 +8,7 @@ import { Simbolo } from './Simbolo'
 const VOCI_AREA = [
   { a: '/area-riservata', etichetta: 'Panoramica', esatta: true },
   { a: '/area-riservata/piano', etichetta: 'Piano di attività', esatta: false },
+  { a: '/area-riservata/scheda', etichetta: 'Scheda anagrafica', esatta: false },
 ] as const
 
 /** Cornice dell'Area riservata: intestazione sobria con navigazione e uscita, visibile in ogni pagina. */

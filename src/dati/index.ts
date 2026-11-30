@@ -16,6 +16,10 @@ export {
   statoSessione,
   statoVoce,
 } from './piano'
+export { esercizio } from './esercizio'
+export type { DettaglioEsercizio, SessioneCollegata } from './esercizio'
+export { schedaAnagrafica } from './schedaAnagrafica'
+export type { SchedaAnagrafica } from './schedaAnagrafica'
 export { CREDENZIALI_DEMO } from './credenzialiDemo'
 export type { CredenzialiDemo } from './credenzialiDemo'
 export type * from './tipi'

@@ -7,3 +7,4 @@ playwright-report
 .taste-skill
 *.tsbuildinfo
 supabase/.temp
+.claude/launch.json
