@@ -1,10 +1,133 @@
-import { PaginaSegnaposto } from '../../components/PaginaSegnaposto'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Navigate, useLocation } from 'react-router-dom'
+import { Simbolo } from '../../components/Simbolo'
+import { usaSessione } from '../../components/Sessione'
+import { ISTITUTO } from '../../config/istituto'
+import { CREDENZIALI_DEMO, accedi } from '../../dati'
 
+interface StatoNavigazione {
+  da?: string
+}
+
+/** Accesso del Paziente. Nessuna registrazione: gli account li crea l'Istituto. */
 export function Accesso() {
+  const sessione = usaSessione()
+  const posizione = useLocation()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [errore, setErrore] = useState<string | null>(null)
+  const [invio, setInvio] = useState(false)
+
+  if (sessione.stato === 'autenticato') {
+    const destinazione = (posizione.state as StatoNavigazione | null)?.da ?? '/area-riservata'
+    return <Navigate to={destinazione} replace />
+  }
+
+  async function alInvio(evento: FormEvent) {
+    evento.preventDefault()
+    if (!email.trim() || !password) {
+      setErrore("Inserisci l'email e la password per entrare.")
+      return
+    }
+    setErrore(null)
+    setInvio(true)
+    const esito = await accedi(email, password)
+    setInvio(false)
+    // In caso di successo la sessione cambia e la pagina rimanda da sola all'Area riservata.
+    if (!esito.ok) setErrore(esito.messaggio)
+  }
+
   return (
-    <PaginaSegnaposto
-      titolo="Accesso all'Area riservata"
-      introduzione="Qui il Paziente potrà entrare con le proprie credenziali: il modulo di accesso arriva con il prossimo passo."
-    />
+    <div className="accesso">
+      <title>{`Accesso all'Area riservata · ${ISTITUTO.nome}`}</title>
+      <div className="contenitore accesso__corpo">
+        <div className="accesso__principale">
+          <h1 className="pagina__titolo">Accesso all'Area riservata</h1>
+          <p className="pagina__intro">
+            Entra con l'email e la password che l'Istituto ti ha consegnato. La registrazione dal sito non è
+            prevista: i profili li crea l'Équipe al momento dell'iscrizione.
+          </p>
+
+          <form className="modulo" onSubmit={alInvio} noValidate>
+            <div className="modulo__campo">
+              <label htmlFor="accesso-email">Email</label>
+              <input
+                id="accesso-email"
+                type="email"
+                name="email"
+                autoComplete="username"
+                inputMode="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-describedby={errore ? 'accesso-errore' : undefined}
+                required
+              />
+            </div>
+            <div className="modulo__campo">
+              <label htmlFor="accesso-password">Password</label>
+              <input
+                id="accesso-password"
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-describedby={errore ? 'accesso-errore' : undefined}
+                required
+              />
+            </div>
+            {errore && (
+              <p id="accesso-errore" className="modulo__errore" role="alert">
+                {errore}
+              </p>
+            )}
+            <button type="submit" className="pulsante pulsante--terracotta" disabled={invio}>
+              {invio ? 'Accesso in corso…' : 'Entra'}
+            </button>
+          </form>
+        </div>
+
+        <aside className="demo" aria-labelledby="demo-titolo">
+          <Simbolo className="demo__simbolo" />
+          <h2 id="demo-titolo" className="demo__titolo">
+            Credenziali demo
+          </h2>
+          <p className="demo__nota">
+            Questo sito è un prototipo: i Pazienti qui sotto sono fittizi. Scegline uno per provare l'Area
+            riservata.
+          </p>
+          <ul className="elenco-nudo demo__elenco">
+            {CREDENZIALI_DEMO.map((c) => (
+              <li key={c.email} className="demo__voce">
+                <p className="demo__nome">{c.nome}</p>
+                <p className="demo__situazione">{c.situazione}</p>
+                <dl className="demo__dati">
+                  <dt>Email</dt>
+                  <dd>
+                    <code>{c.email}</code>
+                  </dd>
+                  <dt>Password</dt>
+                  <dd>
+                    <code>{c.password}</code>
+                  </dd>
+                </dl>
+                <button
+                  type="button"
+                  className="collegamento demo__usa"
+                  onClick={() => {
+                    setEmail(c.email)
+                    setPassword(c.password)
+                    setErrore(null)
+                  }}
+                >
+                  Compila il modulo con {c.nome.split(' ')[0]}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
   )
 }

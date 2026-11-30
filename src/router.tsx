@@ -7,18 +7,41 @@ import { Equipe } from './pages/pubblico/Equipe'
 import { Contatti } from './pages/pubblico/Contatti'
 import { Accesso } from './pages/pubblico/Accesso'
 import { AreaRiservata } from './pages/area-riservata/AreaRiservata'
+import { Panoramica } from './pages/area-riservata/Panoramica'
+import { RadiceSessione } from './components/Sessione'
+import { GuardiaAccesso } from './components/GuardiaAccesso'
+import { LayoutAreaRiservata } from './components/LayoutAreaRiservata'
 
 export const routes: RouteObject[] = [
   {
-    element: <Layout />,
+    // Stato dell'accesso condiviso da tutte le rotte.
+    element: <RadiceSessione />,
     children: [
-      { path: '/', element: <Home /> },
-      { path: '/istituto', element: <Istituto /> },
-      { path: '/metodo', element: <Metodo /> },
-      { path: '/equipe', element: <Equipe /> },
-      { path: '/contatti', element: <Contatti /> },
-      { path: '/accesso', element: <Accesso /> },
-      { path: '/area-riservata/*', element: <AreaRiservata /> },
+      {
+        element: <Layout />,
+        children: [
+          { path: '/', element: <Home /> },
+          { path: '/istituto', element: <Istituto /> },
+          { path: '/metodo', element: <Metodo /> },
+          { path: '/equipe', element: <Equipe /> },
+          { path: '/contatti', element: <Contatti /> },
+          { path: '/accesso', element: <Accesso /> },
+        ],
+      },
+      {
+        // Area riservata: dietro la guardia di accesso, con la sua cornice.
+        path: '/area-riservata',
+        element: <GuardiaAccesso />,
+        children: [
+          {
+            element: <LayoutAreaRiservata />,
+            children: [
+              { index: true, element: <Panoramica /> },
+              { path: '*', element: <AreaRiservata /> },
+            ],
+          },
+        ],
+      },
     ],
   },
 ]

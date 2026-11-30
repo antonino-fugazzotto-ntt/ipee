@@ -1,0 +1,429 @@
+/* Accesso e Area riservata ----------------------------------------------------- */
+
+/* Moduli ---------------------------------------------------------------------- */
+button.pulsante {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.pulsante:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+button.collegamento {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--terracotta);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.35em;
+  cursor: pointer;
+}
+
+.modulo {
+  display: grid;
+  gap: var(--sp-4);
+  max-width: 28rem;
+  margin-top: var(--sp-4);
+}
+
+.modulo__campo {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.modulo__campo label {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+.modulo__campo input {
+  min-height: 3.25rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--inchiostro);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+}
+
+.modulo__campo input:focus-visible {
+  outline-offset: 4px;
+}
+
+.modulo__errore {
+  padding: var(--sp-3);
+  border-left: 4px solid var(--terracotta);
+  background: color-mix(in srgb, var(--terracotta) 10%, var(--carta));
+  font-size: var(--passo-piccolo);
+  font-weight: 500;
+}
+
+.modulo .pulsante {
+  justify-self: start;
+  min-width: 10rem;
+}
+
+/* Pagina di accesso ------------------------------------------------------------ */
+.accesso {
+  padding-block: var(--sp-6) var(--sp-sezione);
+  min-height: 70svh;
+}
+
+.accesso__corpo {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-6);
+  align-items: start;
+}
+
+.accesso__principale {
+  grid-column: 1 / span 7;
+}
+
+.accesso__principale .pagina__titolo {
+  font-size: var(--passo-titolo);
+  max-width: 11em;
+}
+
+.accesso__principale .pagina__intro {
+  margin-top: var(--sp-4);
+  font-size: var(--passo-testo);
+  max-width: 34rem;
+}
+
+/* Riquadro Credenziali demo: piatto, salvia, con il sole in un angolo. */
+.demo {
+  grid-column: 9 / -1;
+  position: relative;
+  overflow: hidden;
+  padding: var(--sp-5);
+  background: var(--salvia-chiara);
+  margin-top: var(--sp-5);
+}
+
+.demo__simbolo {
+  position: absolute;
+  top: calc(var(--sp-3) * -1);
+  right: calc(var(--sp-3) * -1);
+  width: 6.5rem;
+  height: 6.5rem;
+  color: var(--salvia);
+  transform: rotate(180deg);
+}
+
+.demo__titolo {
+  position: relative;
+  font-size: var(--passo-lead);
+}
+
+.demo__nota {
+  position: relative;
+  margin-top: var(--sp-2);
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.demo__elenco {
+  position: relative;
+  display: grid;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.demo__voce {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--salvia);
+}
+
+.demo__nome {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.demo__situazione {
+  margin-top: var(--sp-1);
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.demo__dati {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-1) var(--sp-3);
+  margin: var(--sp-2) 0 0;
+  font-size: var(--passo-piccolo);
+}
+
+.demo__dati dt {
+  font-weight: 600;
+}
+
+.demo__dati dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.demo__dati code {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.demo__usa {
+  margin-top: var(--sp-1);
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+/* Cornice dell'Area riservata ------------------------------------------------------- */
+.area__header {
+  border-bottom: 1px solid var(--carta-scura);
+}
+
+.area__riga {
+  grid-template-columns: auto 1fr auto;
+}
+
+.area__riga .pulsante {
+  min-height: 2.75rem;
+}
+
+.area__piede {
+  padding-block: var(--sp-5);
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.area__attesa {
+  padding-block: var(--sp-6);
+  font-size: var(--passo-lead);
+  color: var(--inchiostro-tenue);
+}
+
+.area__avviso {
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-3);
+  max-width: 34rem;
+  padding: var(--sp-4);
+  border-left: 4px solid var(--terracotta);
+  background: color-mix(in srgb, var(--terracotta) 10%, var(--carta));
+}
+
+.area {
+  min-height: 70svh;
+}
+
+/* Panoramica ---------------------------------------------------------------------------- */
+.panoramica {
+  padding-block: var(--sp-6) var(--sp-sezione);
+}
+
+.panoramica__etichetta {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--salvia-scura);
+}
+
+.panoramica__apertura {
+  display: grid;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+
+.panoramica__titolo {
+  max-width: 11em;
+  font-size: var(--passo-display);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.panoramica__vuoto {
+  max-width: 36rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.panoramica__corpo {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: var(--sp-6);
+}
+
+.fase-attuale {
+  grid-column: 1 / span 7;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 2px solid var(--inchiostro);
+}
+
+.fase-attuale__nome {
+  font-size: var(--passo-titolo);
+  letter-spacing: -0.03em;
+  color: var(--terracotta-scura);
+}
+
+.fase-attuale__descrizione {
+  max-width: 36rem;
+  font-size: var(--passo-lead);
+  line-height: 1.4;
+}
+
+.fase-attuale__date {
+  font-size: var(--passo-piccolo);
+  font-weight: 600;
+}
+
+.avanzamento {
+  grid-column: 9 / -1;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  padding-top: var(--sp-4);
+  border-top: 2px solid var(--inchiostro);
+}
+
+.semicerchio {
+  position: relative;
+  width: min(100%, 19rem);
+  margin-top: var(--sp-3);
+}
+
+.semicerchio svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.semicerchio path {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: butt;
+}
+
+.semicerchio__traccia {
+  stroke: var(--salvia-chiara);
+}
+
+.semicerchio__riempimento {
+  stroke: var(--terracotta);
+}
+
+.semicerchio__valore {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  text-align: center;
+  font-family: var(--font-titoli);
+  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.semicerchio__segno {
+  margin-left: 0.1em;
+  font-size: 0.5em;
+}
+
+.avanzamento__testo {
+  font-size: var(--passo-lead);
+  line-height: 1.2;
+}
+
+.avanzamento__date {
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.percorso-fasi {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.percorso-fasi__elenco {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.fase-voce {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: 6px solid var(--carta-scura);
+}
+
+.fase-voce--passata {
+  border-top-color: var(--salvia);
+}
+
+.fase-voce--corrente {
+  border-top-color: var(--terracotta);
+}
+
+.fase-voce__numero {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+.fase-voce__nome {
+  font-family: var(--font-titoli);
+  font-size: var(--passo-lead);
+  line-height: 1.1;
+}
+
+.fase-voce--futura .fase-voce__nome,
+.fase-voce--futura .fase-voce__numero {
+  color: var(--inchiostro-tenue);
+}
+
+.fase-voce--corrente .fase-voce__nome {
+  font-weight: 600;
+}
+
+.fase-voce__date {
+  font-size: var(--passo-piccolo);
+  color: var(--inchiostro-tenue);
+}
+
+@media (max-width: 900px) {
+  .accesso__principale,
+  .demo,
+  .fase-attuale,
+  .avanzamento {
+    grid-column: 1 / -1;
+  }
+
+  .demo {
+    margin-top: 0;
+    padding: var(--sp-4);
+  }
+
+  .percorso-fasi__elenco {
+    grid-template-columns: 1fr;
+    gap: var(--sp-3);
+  }
+
+  .area__riga {
+    grid-template-columns: 1fr auto;
+  }
+}

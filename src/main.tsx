@@ -7,6 +7,7 @@ import './styles/base.css'
 import './styles/layout.css'
 import './styles/home.css'
 import './styles/pagine.css'
+import './styles/area.css'
 
 // Hash router: i link profondi e il refresh funzionano su GitHub Pages.
 const router = createHashRouter(routes)

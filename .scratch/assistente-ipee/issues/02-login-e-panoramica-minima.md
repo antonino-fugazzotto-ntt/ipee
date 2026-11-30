@@ -4,14 +4,14 @@
 
 **Blocked by:** 01 (Scheletro pubblicato su GitHub Pages)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Lo schema contiene Pazienti (collegati 1:1 all'utente Auth), Percorsi e Fasi, con nomi in italiano come nel GLOSSARY
-- [ ] Le policy RLS permettono a ogni Paziente di leggere solo i propri dati; i client anonimi non leggono nulla
-- [ ] Il seed idempotente crea i due Pazienti fittizi con i loro account Auth, uno all'inizio e uno a metà Percorso
-- [ ] La pagina di login mostra il riquadro "Credenziali demo" e messaggi d'errore in italiano
-- [ ] Non c'è registrazione dal sito
-- [ ] La sessione sopravvive al refresh; il logout funziona da ogni pagina riservata
-- [ ] La guardia di accesso rimanda al login le rotte riservate
-- [ ] Le pagine leggono i dati solo tramite il livello di accesso tipizzato, mai dal client Supabase diretto
-- [ ] Il test d'integrazione RLS (punto di test 2) verifica: ogni Paziente legge i propri Percorso e Fasi, non quelli dell'altro, e un anonimo non legge nulla
+- [x] Lo schema contiene Pazienti (collegati 1:1 all'utente Auth), Percorsi e Fasi, con nomi in italiano come nel GLOSSARY
+- [x] Le policy RLS permettono a ogni Paziente di leggere solo i propri dati; i client anonimi non leggono nulla
+- [x] Il seed idempotente crea i due Pazienti fittizi con i loro account Auth, uno all'inizio e uno a metà Percorso
+- [x] La pagina di login mostra il riquadro "Credenziali demo" e messaggi d'errore in italiano
+- [x] Non c'è registrazione dal sito
+- [x] La sessione sopravvive al refresh; il logout funziona da ogni pagina riservata
+- [x] La guardia di accesso rimanda al login le rotte riservate
+- [x] Le pagine leggono i dati solo tramite il livello di accesso tipizzato, mai dal client Supabase diretto
+- [x] Il test d'integrazione RLS (punto di test 2) verifica: ogni Paziente legge i propri Percorso e Fasi, non quelli dell'altro, e un anonimo non legge nulla

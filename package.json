@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:rls": "vitest run --config vitest.rls.config.ts",
     "test:watch": "vitest"
   },
   "dependencies": {

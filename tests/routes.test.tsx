@@ -19,10 +19,17 @@ describe('rotte', () => {
     expect(screen.getByRole('heading', { level: 1, name: titolo })).toBeInTheDocument()
   })
 
-  it('le rotte dell\'Area riservata mostrano un segnaposto', () => {
+  it("senza accesso, le rotte dell'Area riservata rimandano al login", async () => {
     vai('/area-riservata/piano')
     expect(
-      screen.getByRole('heading', { level: 1, name: /area riservata/i }),
+      await screen.findByRole('heading', { level: 1, name: /accesso all'area riservata/i }),
     ).toBeInTheDocument()
+    expect(screen.getByText(/credenziali demo/i)).toBeInTheDocument()
+  })
+
+  it('il login non offre la registrazione', async () => {
+    vai('/accesso')
+    await screen.findByRole('heading', { level: 1, name: /accesso/i })
+    expect(screen.queryByText(/registrati|crea un account|iscriviti/i)).not.toBeInTheDocument()
   })
 })

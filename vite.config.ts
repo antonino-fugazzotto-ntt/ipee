@@ -11,6 +11,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
+    // Richiedono la rete e lo schema già applicato: `npm run test:rls`.
+    exclude: ['**/node_modules/**', 'tests/integrazione/**'],
     css: false,
   },
 })

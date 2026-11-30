@@ -1,0 +1,58 @@
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { ISTITUTO } from '../config/istituto'
+import { esci } from '../dati'
+import { Simbolo } from './Simbolo'
+
+/** Voci della navigazione dell'Area riservata: ogni ticket aggiunge la sua. */
+const VOCI_AREA = [{ a: '/area-riservata', etichetta: 'Panoramica', esatta: true }] as const
+
+/** Cornice dell'Area riservata: intestazione sobria con navigazione e uscita, visibile in ogni pagina. */
+export function LayoutAreaRiservata() {
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [uscita, setUscita] = useState(false)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  async function alLogout() {
+    setUscita(true)
+    // Prima la Home: così la guardia, vedendo cadere la sessione, non ci rimanda al login.
+    navigate('/', { replace: true })
+    await esci()
+  }
+
+  return (
+    <>
+      <a className="salta" href="#contenuto">
+        Vai al contenuto
+      </a>
+      <header className="header area__header">
+        <div className="contenitore header__riga area__riga">
+          <Link to="/area-riservata" className="marchio" aria-label={`${ISTITUTO.nome}, Area riservata`}>
+            <Simbolo className="marchio__simbolo" />
+            <span className="marchio__nome">{ISTITUTO.nome}</span>
+          </Link>
+          <nav className="header__menu" aria-label="Area riservata">
+            {VOCI_AREA.map((voce) => (
+              <NavLink key={voce.a} to={voce.a} end={voce.esatta} className="header__link">
+                {voce.etichetta}
+              </NavLink>
+            ))}
+          </nav>
+          <button type="button" className="pulsante pulsante--inchiostro" onClick={alLogout} disabled={uscita}>
+            Esci
+          </button>
+        </div>
+      </header>
+      <main id="contenuto" tabIndex={-1} className="area">
+        <Outlet />
+      </main>
+      <footer className="area__piede">
+        <div className="contenitore">{ISTITUTO.notaFittizio}</div>
+      </footer>
+    </>
+  )
+}
