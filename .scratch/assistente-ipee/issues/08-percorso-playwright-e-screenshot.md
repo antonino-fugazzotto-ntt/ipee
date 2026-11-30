@@ -4,9 +4,9 @@
 
 **Blocked by:** 06 (Assistente ovunque), 07 (Sito pubblico completo)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Il test Playwright passa contro il sito compilato servito in locale
-- [ ] Gli screenshot sono generati a dimensioni fisse (desktop e mobile) con nomi stabili
-- [ ] Per screenshot ripetibili lo script esegue prima il riallineamento delle date
-- [ ] Il comando è documentato nel README
+- [x] Il test Playwright passa contro il sito compilato servito in locale
+- [x] Gli screenshot sono generati a dimensioni fisse (desktop e mobile) con nomi stabili
+- [x] Per screenshot ripetibili lo script esegue prima il riallineamento delle date
+- [x] Il comando è documentato nel README

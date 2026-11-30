@@ -47,22 +47,22 @@ export function Home() {
             </p>
           </div>
           <div className="ipee__voci">
-            <article className="voce" data-rivela>
-              <h3 className="voce__titolo">Sessioni in Istituto</h3>
+            <article className="ipee__punto" data-rivela>
+              <h3 className="ipee__punto-titolo">Sessioni in Istituto</h3>
               <p>
                 Incontri individuali o di gruppo, condotti da un Operatore, ciascuno costruito su una
                 Tecnica espressiva.
               </p>
             </article>
-            <article className="voce" data-rivela>
-              <h3 className="voce__titolo">Esercizi tra una Sessione e l&apos;altra</h3>
+            <article className="ipee__punto" data-rivela>
+              <h3 className="ipee__punto-titolo">Esercizi tra una Sessione e l&apos;altra</h3>
               <p>
                 Attività da svolgere in autonomia, con istruzioni passo-passo, per portare a casa ciò
                 che nasce in Istituto.
               </p>
             </article>
-            <article className="voce" data-rivela>
-              <h3 className="voce__titolo">Un Percorso in Fasi</h3>
+            <article className="ipee__punto" data-rivela>
+              <h3 className="ipee__punto-titolo">Un Percorso in Fasi</h3>
               <p>
                 Dall&apos;accoglienza ai laboratori fino alla chiusura: un Percorso IPEE ha una data di inizio,
                 una di fine e tappe chiare.

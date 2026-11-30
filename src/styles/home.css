@@ -95,14 +95,14 @@
   padding-top: 0.6rem;
 }
 
-.voce {
+.ipee__punto {
   display: grid;
   gap: var(--sp-2);
   font-size: var(--passo-testo);
   max-width: 34rem;
 }
 
-.voce__titolo {
+.ipee__punto-titolo {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
@@ -114,7 +114,7 @@
 }
 
 /* Il semicerchio come segnalibro dei punti elenco */
-.voce__titolo::before,
+.ipee__punto-titolo::before,
 .tecnica__nome::before {
   content: '';
   flex: none;
@@ -235,12 +235,12 @@
     transform: none;
   }
 
-  .ipee__voci .voce:nth-child(2),
+  .ipee__voci .ipee__punto:nth-child(2),
   .tecniche__elenco .tecnica:nth-child(2) {
     transition-delay: 0.08s;
   }
 
-  .ipee__voci .voce:nth-child(3),
+  .ipee__voci .ipee__punto:nth-child(3),
   .tecniche__elenco .tecnica:nth-child(3) {
     transition-delay: 0.16s;
   }
