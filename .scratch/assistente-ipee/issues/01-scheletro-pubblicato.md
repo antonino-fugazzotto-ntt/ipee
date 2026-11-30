@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done (restano da verificare dopo push e configurazione di Pages le caselle aperte sotto)
+**Status:** done
 
-- [ ] Il repository locale è collegato a `antonino-fugazzotto-ntt/ipee` e il codice è pushato
-- [ ] Una GitHub Action compila il sito e lo pubblica su Pages a ogni push sul branch principale
-- [ ] La sorgente di Pages è impostata su "GitHub Actions" (l'utente conferma nel browser)
-- [ ] Il link pubblico mostra la Home; il refresh su una rotta interna (es. `/#/contatti`) non dà 404
+- [x] Il repository locale è collegato a `antonino-fugazzotto-ntt/ipee` e il codice è pushato
+- [x] Una GitHub Action compila il sito e lo pubblica su Pages a ogni push sul branch principale
+- [x] La sorgente di Pages è impostata su "GitHub Actions" (l'utente conferma nel browser)
+- [x] Il link pubblico mostra la Home; il refresh su una rotta interna (es. `/#/contatti`) non dà 404
 - [x] I token visivi (colori, font, spaziature) sono definiti in un unico punto e riusati
 - [x] Il pulsante "Area riservata" è presente nell'header e porta alla rotta di login, anche se ancora vuota
 - [x] Il layout regge a 375px di larghezza senza scroll orizzontale
