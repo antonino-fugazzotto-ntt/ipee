@@ -107,7 +107,7 @@ function ElencoFasi({ piano }: { piano: PianoDiAttivita }) {
     return (
       <p className="piano__vuoto">
         Non risulta ancora un Piano di attività per il tuo profilo. Se pensi sia un errore, scrivi
-        all'Istituto: trovi i recapiti nella pagina Contatti.
+        all'Istituto: trovi i recapiti nella pagina <Link to="/contatti">Contatti</Link>.
       </p>
     )
   }

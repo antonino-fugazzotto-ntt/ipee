@@ -133,6 +133,23 @@
   color: var(--terracotta-scura);
 }
 
+/* Chi chiamare: subito sotto l'etichetta, prima del testo. */
+.assistente-sicurezza {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block: var(--sp-1) var(--sp-2);
+}
+
+.assistente-sicurezza__istituto {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  align-items: center;
+  column-gap: var(--sp-3);
+  font-size: var(--passo-piccolo);
+}
+
 /* Indicatore di scrittura -------------------------------------------------------------- */
 .assistente-scrittura {
   display: inline-flex;

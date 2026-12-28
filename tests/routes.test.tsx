@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { RouterProvider, createMemoryRouter } from 'react-router-dom'
 import { routes } from '../src/router'
 
@@ -25,6 +25,20 @@ describe('rotte', () => {
       await screen.findByRole('heading', { level: 1, name: /accesso all'area riservata/i }),
     ).toBeInTheDocument()
     expect(screen.getByText(/credenziali demo/i)).toBeInTheDocument()
+  })
+
+  it('un indirizzo inesistente mostra una pagina in italiano con il ritorno alla Home', () => {
+    vai('/pagina-inesistente')
+    expect(screen.getByRole('heading', { level: 1, name: 'Pagina non trovata' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Vai alla pagina iniziale' })).toHaveAttribute('href', '/')
+    expect(screen.queryByText(/unexpected application error/i)).not.toBeInTheDocument()
+  })
+
+  it('il login dice a chi rivolgersi se non si riesce a entrare', async () => {
+    vai('/accesso')
+    const aiuto = await screen.findByText(/hai dimenticato la password/i)
+    expect(within(aiuto).getByRole('link', { name: '+39 06 5550 0142' })).toHaveAttribute('href', 'tel:+390655500142')
+    expect(within(aiuto).getByRole('link', { name: 'info@istitutoaurora.example' })).toBeInTheDocument()
   })
 
   it('il login non offre la registrazione', async () => {

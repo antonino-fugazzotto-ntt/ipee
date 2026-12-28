@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent } from 'react'
 import { inviaMessaggio, messaggi as leggiMessaggi } from '../dati'
 import type { Messaggio } from '../dati'
+import { NUMERO_EMERGENZA, TELEFONO_AMICO } from '../config/emergenza'
+import { EmailIstituto, TelefonoIstituto, hrefTelefono } from './Recapiti'
 import '../styles/assistente.css'
 
 /** Un messaggio come lo mostra la Conversazione: quelli appena scritti non hanno ancora un id del database. */
@@ -72,7 +74,11 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
 
   useEffect(() => {
     const el = elenco.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+    // La Risposta di sicurezza si legge dall'inizio: i numeri da chiamare devono essere subito in vista.
+    const ultimo = el.querySelector<HTMLElement>('.assistente-messaggio--sicurezza:last-child')
+    if (ultimo) el.scrollTop += ultimo.getBoundingClientRect().top - el.getBoundingClientRect().top
   }, [voci, inAttesa])
 
   async function invia(daInviare: string) {
@@ -164,6 +170,7 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
             <p className="assistente-messaggio__autore">
               {voce.ruolo === 'paziente' ? 'Tu' : voce.rispostaDiSicurezza ? 'Risposta di sicurezza' : 'Assistente'}
             </p>
+            {voce.rispostaDiSicurezza && <AzioniDiSicurezza />}
             <p className="assistente-messaggio__testo">{voce.testo}</p>
           </article>
         ))}
@@ -208,5 +215,22 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
         <p className="assistente-compositore__nota">{NOTA_ASSISTENTE}</p>
       </form>
     </section>
+  )
+}
+
+/** Chi chiamare, a portata di tocco, prima ancora del testo della Risposta di sicurezza. */
+function AzioniDiSicurezza() {
+  return (
+    <div className="assistente-sicurezza">
+      <a className="pulsante pulsante--terracotta" href={hrefTelefono(NUMERO_EMERGENZA)}>
+        Chiama il {NUMERO_EMERGENZA}
+      </a>
+      <a className="pulsante pulsante--inchiostro" href={hrefTelefono(TELEFONO_AMICO.numero)}>
+        Chiama {TELEFONO_AMICO.nome}
+      </a>
+      <p className="assistente-sicurezza__istituto">
+        Istituto: <TelefonoIstituto /> <EmailIstituto />
+      </p>
+    </div>
   )
 }

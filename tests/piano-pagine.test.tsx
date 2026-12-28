@@ -209,6 +209,12 @@ describe('Panoramica: prossima Sessione ed Esercizio in corso', () => {
     )
   })
 
+  it('mette "Cosa ti aspetta" prima della Fase attuale', async () => {
+    vedi(<Panoramica />)
+    const titoli = (await screen.findAllByRole('heading', { level: 2 })).map((h) => h.textContent)
+    expect(titoli.indexOf('Cosa ti aspetta')).toBeLessThan(titoli.indexOf('Accoglienza'))
+  })
+
   it('ha la scorciatoia verso il Piano di attività', async () => {
     vedi(<Panoramica />)
     expect(await screen.findByRole('link', { name: /apri il piano di attività/i })).toHaveAttribute(
@@ -224,6 +230,7 @@ describe('Panoramica: prossima Sessione ed Esercizio in corso', () => {
     vedi(<Panoramica />)
     const riquadroSessione = await screen.findByRole('article', { name: /prossima sessione/i })
     expect(within(riquadroSessione).getByText(/non hai sessioni in programma/i)).toBeInTheDocument()
+    expect(within(riquadroSessione).getByRole('link', { name: 'Contatti' })).toHaveAttribute('href', '/contatti')
     const esercizioInCorso = screen.getByRole('article', { name: /esercizio in corso/i })
     expect(within(esercizioInCorso).getByText(/nessun esercizio da svolgere/i)).toBeInTheDocument()
     expect(within(esercizioInCorso).queryByRole('link')).not.toBeInTheDocument()

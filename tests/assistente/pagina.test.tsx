@@ -1,6 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
+import { NUMERO_EMERGENZA, TELEFONO_AMICO } from '../../src/config/emergenza'
+import {
+  NUMERO_EMERGENZA as emergenzaFunzione,
+  TELEFONO_AMICO as amicoFunzione,
+} from '../../supabase/functions/_shared/assistente/rispostaDiSicurezza.ts'
 import { PaginaAssistente } from '../../src/pages/area-riservata/PaginaAssistente'
 
 const mocks = vi.hoisted(() => ({
@@ -30,6 +35,11 @@ beforeEach(() => {
 })
 
 describe('Pagina Assistente', () => {
+  it('i numeri da chiamare sono gli stessi della Edge Function', () => {
+    expect(NUMERO_EMERGENZA).toBe(emergenzaFunzione)
+    expect(TELEFONO_AMICO).toEqual(amicoFunzione)
+  })
+
   it('mostra la nota fissa, le domande suggerite e nessun messaggio all\'inizio', async () => {
     apri()
     expect(await screen.findByText("L'Assistente non sostituisce il tuo Operatore")).toBeInTheDocument()
@@ -84,6 +94,9 @@ describe('Pagina Assistente', () => {
     const messaggio = (await screen.findByText('Chiama il 112.')).closest('article')
     expect(messaggio).toHaveClass('assistente-messaggio--sicurezza')
     expect(messaggio).toHaveTextContent('Risposta di sicurezza')
+    expect(screen.getByRole('link', { name: 'Chiama il 112' })).toHaveAttribute('href', 'tel:112')
+    expect(screen.getByRole('link', { name: 'Chiama Telefono Amico Italia' })).toHaveAttribute('href', 'tel:0223272327')
+    expect(screen.getByRole('link', { name: '+39 06 5550 0142' })).toHaveAttribute('href', 'tel:+390655500142')
   })
 
   it('con l\'Assistente non disponibile mostra il messaggio cortese e rimette il testo nel campo', async () => {

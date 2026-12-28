@@ -23,6 +23,13 @@
   line-height: 1.4;
 }
 
+.pagina__azioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+}
+
 .pagina__recapiti {
   display: grid;
   gap: var(--sp-2);

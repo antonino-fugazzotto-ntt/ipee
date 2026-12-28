@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { EmailIstituto, TelefonoIstituto } from '../../components/Recapiti'
 import { Simbolo } from '../../components/Simbolo'
 import { usaSessione } from '../../components/Sessione'
 import { ISTITUTO } from '../../config/istituto'
@@ -96,6 +97,11 @@ export function Accesso() {
               {invio ? 'Accesso in corso…' : 'Entra'}
             </button>
           </form>
+
+          <p className="accesso__aiuto">
+            Hai dimenticato la password o non riesci a entrare? Chiama la segreteria al <TelefonoIstituto /> o
+            scrivi a <EmailIstituto />. {ISTITUTO.contatti.orari}.
+          </p>
         </div>
 
         <aside className="demo" aria-labelledby="demo-titolo">

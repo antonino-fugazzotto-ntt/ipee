@@ -6,6 +6,8 @@ import { Metodo } from './pages/pubblico/Metodo'
 import { Equipe } from './pages/pubblico/Equipe'
 import { Contatti } from './pages/pubblico/Contatti'
 import { Accesso } from './pages/pubblico/Accesso'
+import { NonTrovata } from './pages/pubblico/NonTrovata'
+import { ErroreImprevisto } from './pages/pubblico/ErroreImprevisto'
 import { AreaRiservata } from './pages/area-riservata/AreaRiservata'
 import { Panoramica } from './pages/area-riservata/Panoramica'
 import { Piano } from './pages/area-riservata/Piano'
@@ -20,6 +22,7 @@ export const routes: RouteObject[] = [
   {
     // Stato dell'accesso condiviso da tutte le rotte.
     element: <RadiceSessione />,
+    errorElement: <ErroreImprevisto />,
     children: [
       {
         element: <Layout />,
@@ -30,6 +33,7 @@ export const routes: RouteObject[] = [
           { path: '/equipe', element: <Equipe /> },
           { path: '/contatti', element: <Contatti /> },
           { path: '/accesso', element: <Accesso /> },
+          { path: '*', element: <NonTrovata /> },
         ],
       },
       {

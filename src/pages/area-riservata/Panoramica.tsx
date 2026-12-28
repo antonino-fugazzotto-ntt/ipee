@@ -29,7 +29,7 @@ type Caricamento =
   | { stato: 'errore' }
   | { stato: 'pronto'; paziente: Paziente | null; percorso: PercorsoIpee | null; piano: PianoDiAttivita }
 
-/** Panoramica: saluto, Fase attuale, avanzamento nel Percorso IPEE, prossima Sessione ed Esercizio in corso. */
+/** Panoramica: saluto, prossima Sessione ed Esercizio in corso, Fase attuale e avanzamento nel Percorso IPEE. */
 export function Panoramica() {
   const [caricamento, setCaricamento] = useState<Caricamento>({ stato: 'caricamento' })
   const [tentativo, setTentativo] = useState(0)
@@ -103,7 +103,7 @@ function Contenuto({
       {!percorso ? (
         <p className="panoramica__vuoto">
           Non risulta ancora un Percorso IPEE assegnato al tuo profilo. Se pensi sia un errore, scrivi
-          all'Istituto: trovi i recapiti nella pagina Contatti.
+          all'Istituto: trovi i recapiti nella pagina <Link to="/contatti">Contatti</Link>.
         </p>
       ) : (
         <PercorsoInCorso percorso={percorso} piano={piano} />
@@ -118,6 +118,8 @@ function PercorsoInCorso({ percorso, piano }: { percorso: PercorsoIpee; piano: P
 
   return (
     <div className="panoramica__corpo">
+      <ProssimiAppuntamenti piano={piano} />
+
       <section className="fase-attuale" aria-labelledby="fase-titolo">
         {faseAttuale ? (
           <>
@@ -161,8 +163,6 @@ function PercorsoInCorso({ percorso, piano }: { percorso: PercorsoIpee; piano: P
           {giornoMese(percorso.dataInizio)} – {dataEstesa(percorso.dataFine)}
         </p>
       </section>
-
-      <ProssimiAppuntamenti piano={piano} />
 
       <section className="percorso-fasi" aria-labelledby="percorso-fasi-titolo">
         <h2 id="percorso-fasi-titolo" className="panoramica__etichetta">
@@ -255,7 +255,7 @@ function RiquadroSessione({ sessione, adesso }: { sessione: Sessione | null; ade
         </h3>
         <p className="piano-riquadro__vuoto">
           Non hai Sessioni in programma al momento. Se ti aspettavi un incontro, scrivi all'Istituto: trovi
-          i recapiti nella pagina Contatti.
+          i recapiti nella pagina <Link to="/contatti">Contatti</Link>.
         </p>
       </article>
     )

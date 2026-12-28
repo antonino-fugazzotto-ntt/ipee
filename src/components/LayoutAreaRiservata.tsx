@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ISTITUTO } from '../config/istituto'
 import { esci } from '../dati'
 import { AssistenteLaterale } from './AssistenteLaterale'
+import { EmailIstituto, TelefonoIstituto } from './Recapiti'
 import { Simbolo } from './Simbolo'
 
 /** Voci della navigazione dell'Area riservata: ogni ticket aggiunge la sua. */
@@ -55,7 +56,17 @@ export function LayoutAreaRiservata() {
         <Outlet />
       </main>
       <footer className="area__piede">
-        <div className="contenitore">{ISTITUTO.notaFittizio}</div>
+        <div className="contenitore area__piede-corpo">
+          <address className="area__recapiti">
+            <span>Hai bisogno dell'Istituto?</span>
+            <TelefonoIstituto />
+            <EmailIstituto />
+            <Link to="/contatti" className="recapito-in-linea">
+              Contatti
+            </Link>
+          </address>
+          <p>{ISTITUTO.notaFittizio}</p>
+        </div>
       </footer>
     </AssistenteLaterale>
   )

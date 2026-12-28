@@ -71,6 +71,12 @@ button.collegamento {
   min-width: 10rem;
 }
 
+.accesso__aiuto {
+  max-width: 34rem;
+  margin-top: var(--sp-5);
+  font-size: var(--passo-piccolo);
+}
+
 /* Pagina di accesso ------------------------------------------------------------ */
 .accesso {
   padding-block: var(--sp-6) var(--sp-sezione);
@@ -205,6 +211,25 @@ button.collegamento {
   color: var(--inchiostro-tenue);
 }
 
+.area__piede-corpo {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.area__recapiti {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sp-4);
+}
+
+/* Recapito dentro una frase o una riga: area comoda da toccare senza alzare la riga. */
+.recapito-in-linea {
+  padding-block: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .area__attesa {
   padding-block: var(--sp-6);
   font-size: var(--passo-lead);
@@ -241,12 +266,11 @@ button.collegamento {
 .panoramica__apertura {
   display: grid;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-6);
+  margin-bottom: var(--sp-5);
 }
 
 .panoramica__titolo {
-  max-width: 11em;
-  font-size: var(--passo-display);
+  font-size: var(--passo-titolo);
   line-height: 0.98;
   letter-spacing: -0.035em;
 }
