@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { eUuid } from './uuid'
 import type { DataIso, Esercizio, Fase, TecnicaEspressiva } from './tipi'
 
 /** Sessione da cui nasce un Esercizio, ridotta a ciò che serve per rimandare al Piano. */
@@ -32,15 +33,12 @@ interface RigaEsercizio {
   sessione: SessioneCollegata | null
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
 /**
  * L'Esercizio con la Fase e la Sessione collegata. Restituisce `null` se non esiste o non è
  * del Paziente: con la RLS le due cose sono indistinguibili (zero righe), quindi non c'è errore.
  */
 export async function esercizio(id: string): Promise<DettaglioEsercizio | null> {
-  // Un id che non è un uuid non può esistere: Postgres lo rifiuterebbe con un errore tecnico.
-  if (!UUID.test(id)) return null
+  if (!eUuid(id)) return null
 
   const { data, error } = await supabase
     .from('esercizi')

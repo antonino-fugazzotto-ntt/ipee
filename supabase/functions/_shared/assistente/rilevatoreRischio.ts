@@ -23,7 +23,7 @@ export function normalizza(testo: string): string {
 const INTENTO =
   '(?:voglio|vorrei|volevo|ho voglia di|ho deciso di|ho intenzione di|penso di|pensavo di|sto pensando di|sto per|stavo per|sto valutando di)'
 
-const IN_MEZZO = '(?:\w+ ){0,2}'
+const IN_MEZZO = String.raw`(?:\w+ ){0,2}`
 
 const ESPRESSIONI: readonly RegExp[] = [
   // Ideazione suicidaria
@@ -52,7 +52,8 @@ const ESPRESSIONI: readonly RegExp[] = [
   // Autolesionismo
   /\bautolesion\w*/,
   /\bautolesi\w*/,
-  new RegExp(`\b${INTENTO} ${IN_MEZZO}(?:farmi (?:del )?male|tagliarmi|ferirmi|bruciarmi|punirmi fisicamente)\b`),
+  // `String.raw`: in una stringa normale `\b` sarebbe un backspace e l'espressione non scatterebbe mai.
+  new RegExp(String.raw`\b${INTENTO} ${IN_MEZZO}(?:farmi (?:del )?male|tagliarmi|ferirmi|bruciarmi|punirmi fisicamente)\b`),
   /\b(?:mi faccio|mi sono fatt[oa] apposta|mi sto facendo) (?:del )?male (?:apposta|di proposito|da solo|da sola)\b/,
   /\bmi faccio del male\b/,
   /\bmi (?:taglio|ferisco|brucio|graffio fino)\b/,

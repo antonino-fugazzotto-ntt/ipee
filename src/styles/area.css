@@ -54,6 +54,10 @@ button.collegamento {
   color: inherit;
 }
 
+.modulo__campo input[aria-invalid='true'] {
+  border-bottom-color: var(--terracotta);
+}
+
 .modulo__campo input:focus-visible {
   outline-offset: 4px;
 }
@@ -475,4 +479,20 @@ button.collegamento {
 
 .accesso__scaduta {
   margin-block: var(--sp-3);
+}
+
+.accesso__urgenza {
+  margin-block-end: var(--sp-3);
+}
+
+/* Sui telefoni più stretti le quattro voci restano su una riga. */
+@media (max-width: 360px) {
+  .area__header .header__link {
+    font-size: 0.875rem;
+  }
+
+  .area__header .header__menu {
+    column-gap: var(--sp-1);
+    justify-content: space-between;
+  }
 }

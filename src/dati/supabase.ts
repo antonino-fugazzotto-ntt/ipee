@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { annunciaFineSessione } from './fineSessione'
 import { fetchConControlloSessione } from './fetchSessione'
+import { fetchConTempo } from './fetchConTempo'
 
 /**
  * Client Supabase condiviso. Conosce solo l'URL del progetto e la chiave
@@ -32,5 +33,5 @@ export function riarmaScadenza(): void {
 }
 
 export const supabase = createClient(url, chiavePubblica, {
-  global: { fetch: fetchConControlloSessione((...argomenti) => fetch(...argomenti), segnalaSessioneScaduta) },
+  global: { fetch: fetchConControlloSessione(fetchConTempo((...argomenti) => fetch(...argomenti)), segnalaSessioneScaduta) },
 })

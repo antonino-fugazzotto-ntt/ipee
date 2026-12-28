@@ -19,7 +19,7 @@ export function GuardiaAccesso() {
   }
   if (sessione.stato === 'anonimo') {
     if (sessione.motivo === 'uscita') return <Navigate to="/" replace />
-    return <Navigate to="/accesso" replace state={{ da: posizione.pathname, scaduta: sessione.motivo === 'scaduta' }} />
+    return <Navigate to="/accesso" replace state={{ da: posizione.pathname + posizione.search, scaduta: sessione.motivo === 'scaduta' }} />
   }
   return <Outlet />
 }

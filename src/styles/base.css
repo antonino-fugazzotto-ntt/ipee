@@ -19,6 +19,9 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
+  /* Una parola lunghissima va a capo invece di uscire dalla pagina.
+     `anywhere` e non `break-word`: solo così anche griglie e flex possono restringersi. */
+  overflow-wrap: anywhere;
 }
 
 h1,

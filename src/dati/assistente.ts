@@ -1,4 +1,7 @@
+import { rilevaRischio } from '../../supabase/functions/_shared/assistente/rilevatoreRischio.ts'
+import { RISPOSTA_DI_SICUREZZA } from '../../supabase/functions/_shared/assistente/rispostaDiSicurezza.ts'
 import { supabase } from './supabase'
+import { eUuid } from './uuid'
 
 export type RuoloMessaggio = 'paziente' | 'assistente'
 
@@ -29,14 +32,41 @@ export interface RichiestaMessaggio {
 export interface RispostaAssistente {
   risposta: string
   rispostaDiSicurezza: boolean
-  /** `null` se l'Assistente non era disponibile e non è stata creata alcuna Conversazione. */
+  /** `null` se non è stata creata alcuna Conversazione (Assistente non raggiungibile o salvataggio non riuscito). */
   conversazioneId: string | null
   /** `true` se l'Assistente non ha potuto rispondere: `risposta` è il messaggio cortese e nulla è stato salvato. */
   nonDisponibile: boolean
 }
 
-/** Invia un messaggio all'Assistente (Edge Function `assistente`) con l'accesso del Paziente. */
-export async function inviaMessaggio({ testo, conversazioneId, esercizioId }: RichiestaMessaggio): Promise<RispostaAssistente> {
+/** Quanto si aspetta il servizio prima di mostrare comunque la Risposta di sicurezza. */
+export const ATTESA_SICUREZZA_MS = 6_000
+
+/**
+ * Invia un messaggio all'Assistente con l'accesso del Paziente. Se il messaggio contiene un
+ * segnale di rischio, la Risposta di sicurezza arriva sempre: quando il servizio non risponde,
+ * o risponde con un guasto, la si mostra da qui, senza salvarla.
+ */
+export async function inviaMessaggio(richiesta: RichiestaMessaggio): Promise<RispostaAssistente> {
+  if (!rilevaRischio(richiesta.testo)) return chiamaAssistente(richiesta)
+
+  const locale: RispostaAssistente = {
+    risposta: RISPOSTA_DI_SICUREZZA,
+    rispostaDiSicurezza: true,
+    conversazioneId: richiesta.conversazioneId ?? null,
+    nonDisponibile: false,
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const attesa = new Promise<RispostaAssistente>((risolvi) => {
+    timer = setTimeout(() => risolvi(locale), ATTESA_SICUREZZA_MS)
+  })
+  const servizio = chiamaAssistente(richiesta).then(
+    (esito) => (esito.rispostaDiSicurezza ? esito : locale),
+    () => locale,
+  )
+  return Promise.race([servizio, attesa]).finally(() => clearTimeout(timer))
+}
+
+async function chiamaAssistente({ testo, conversazioneId, esercizioId }: RichiestaMessaggio): Promise<RispostaAssistente> {
   const { data, error } = await supabase.functions.invoke<RispostaAssistente>('assistente', {
     body: { testo, conversazioneId: conversazioneId ?? null, esercizioId: esercizioId ?? null },
   })
@@ -69,8 +99,9 @@ interface RigaMessaggio {
   creato_il: string
 }
 
-/** I Messaggi di una Conversazione, dal più vecchio al più recente. */
+/** I Messaggi di una Conversazione, dal più vecchio al più recente; nessuno se non esiste o non è del Paziente. */
 export async function messaggi(conversazioneId: string): Promise<Messaggio[]> {
+  if (!eUuid(conversazioneId)) return []
   const { data, error } = await supabase
     .from('messaggi')
     .select('id, ruolo, testo, risposta_di_sicurezza, creato_il')

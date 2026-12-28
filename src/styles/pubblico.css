@@ -940,3 +940,10 @@
     grid-column: 4 / -1;
   }
 }
+
+/* Sui telefoni più stretti il nome della Fase sta intero su una riga. */
+@media (max-width: 360px) {
+  .fase__nome {
+    font-size: 1.625rem;
+  }
+}

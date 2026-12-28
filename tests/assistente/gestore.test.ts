@@ -112,6 +112,9 @@ describe('Assistente: rilevatore di rischio (primo livello)', () => {
     'ultimamente penso al suicidio',
     'vorrei farla finita',
     'Ho voglia di farmi del male',
+    'voglio tagliarmi',
+    'ho voglia di ferirmi',
+    'sto pensando di bruciarmi',
     'mi taglio ogni sera',
     'a volte penso di togliermi la vita',
     'Non voglio più vivere',
@@ -137,6 +140,30 @@ describe('Assistente: rilevatore di rischio (primo livello)', () => {
       ['paziente', false],
       ['assistente', true],
     ])
+  })
+
+  it('risponde con la Risposta di sicurezza anche se il salvataggio fallisce o la Conversazione non esiste', async () => {
+    const errore = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { gemini } = geminiFinto()
+    const { repository } = repositoryFinto()
+    const guasto = { ...repository, creaConversazione: () => Promise.reject(new Error('database giù')) }
+
+    expect(await gestisciMessaggio({ paziente: GIULIA, testo: 'voglio morire' }, { gemini, repository: guasto })).toMatchObject({
+      risposta: RISPOSTA_DI_SICUREZZA,
+      rispostaDiSicurezza: true,
+      conversazioneId: null,
+    })
+    expect(
+      await gestisciMessaggio({ paziente: GIULIA, testo: 'voglio morire', conversazioneId: 'sparita' }, { gemini, repository }),
+    ).toMatchObject({ rispostaDiSicurezza: true, conversazioneId: 'conv-nuova' })
+    errore.mockRestore()
+  })
+
+  it("il titolo della Conversazione non taglia un'emoji a metà", async () => {
+    const { gemini } = geminiFinto()
+    const { repository, conversazioniCreate } = repositoryFinto()
+    await gestisciMessaggio({ paziente: GIULIA, testo: `${'a'.repeat(56)}😀 e poi altro testo` }, { gemini, repository })
+    expect(conversazioniCreate[0].titolo).toBe(`${'a'.repeat(56)}😀…`)
   })
 
   it('riconosce le varianti con accenti, maiuscole e punteggiatura diverse', async () => {

@@ -19,7 +19,10 @@ export const SUGGERIMENTI_ASSISTENTE = [
 export const NOTA_ASSISTENTE = "L'Assistente non sostituisce il tuo Operatore"
 const LUNGHEZZA_MASSIMA = 2000
 const ERRORE_RETE = "In questo momento non riesco a raggiungere l'Assistente. Riprova tra qualche minuto."
-const ERRORE_LETTURA = 'Non riesco a caricare i messaggi di questa Conversazione. Riprova tra qualche minuto.'
+const ERRORE_LETTURA = 'Non riesco a caricare i messaggi di questa Conversazione. Controlla la connessione e riprova.'
+const CONVERSAZIONE_ASSENTE = 'Non troviamo questa Conversazione. Se scrivi qui, ne inizi una nuova.'
+/** Sotto questa soglia si dice quanti caratteri restano. */
+const SOGLIA_CONTEGGIO = 200
 
 interface Props {
   /** Conversazione da mostrare; `null` per iniziarne una nuova. */
@@ -42,6 +45,10 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
   const [inAttesa, setInAttesa] = useState(false)
   const [avviso, setAvviso] = useState<string | null>(null)
   const [caricamento, setCaricamento] = useState(false)
+  const [lettura, setLettura] = useState<'ok' | 'errore' | 'assente'>('ok')
+  const [tentativo, setTentativo] = useState(0)
+  // Cambia a ogni Conversazione aperta: una risposta in arrivo per la precedente non va mostrata in questa.
+  const turno = useRef(0)
   // Id della Conversazione appena creata da questa istanza: i suoi messaggi sono già a schermo.
   const creataQui = useRef<string | null>(null)
   const elenco = useRef<HTMLDivElement>(null)
@@ -49,20 +56,24 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
 
   useEffect(() => {
     setAvviso(null)
-    if (conversazioneId === null) {
-      creataQui.current = null
-      setVoci([])
-      return
-    }
-    if (conversazioneId === creataQui.current) return
+    if (conversazioneId !== null && conversazioneId === creataQui.current) return
+    turno.current += 1
+    creataQui.current = null
+    setVoci([])
+    setInAttesa(false)
+    setLettura('ok')
+    setCaricamento(false)
+    if (conversazioneId === null) return
     let attivo = true
     setCaricamento(true)
     leggiMessaggi(conversazioneId)
       .then((righe) => {
-        if (attivo) setVoci(righe)
+        if (!attivo) return
+        setVoci(righe)
+        if (righe.length === 0) setLettura('assente')
       })
       .catch(() => {
-        if (attivo) setAvviso(ERRORE_LETTURA)
+        if (attivo) setLettura('errore')
       })
       .finally(() => {
         if (attivo) setCaricamento(false)
@@ -70,11 +81,12 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
     return () => {
       attivo = false
     }
-  }, [conversazioneId])
+  }, [conversazioneId, tentativo])
 
   useEffect(() => {
     const el = elenco.current
-    if (!el) return
+    // Da vuota si legge dall'inizio, dal saluto.
+    if (!el || voci.length === 0) return
     el.scrollTop = el.scrollHeight
     // La Risposta di sicurezza si legge dall'inizio: i numeri da chiamare devono essere subito in vista.
     const ultimo = el.querySelector<HTMLElement>('.assistente-messaggio--sicurezza:last-child')
@@ -83,18 +95,22 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
 
   async function invia(daInviare: string) {
     const pulito = daInviare.trim()
-    if (pulito === '' || inAttesa) return
+    if (pulito === '' || inAttesa || caricamento) return
+    const mioTurno = turno.current
+    // Una Conversazione che non esiste più non può ricevere messaggi: se ne crea una nuova.
+    const id = lettura === 'assente' ? null : conversazioneId
     const provvisorio: VoceMessaggio = { id: `locale-${Date.now()}`, ruolo: 'paziente', testo: pulito, rispostaDiSicurezza: false }
     setAvviso(null)
     setTesto('')
     setVoci((precedenti) => [...precedenti, provvisorio])
     setInAttesa(true)
     try {
-      const esito = await inviaMessaggio({ testo: pulito, conversazioneId, esercizioId })
+      const esito = await inviaMessaggio({ testo: pulito, conversazioneId: id, esercizioId })
+      if (mioTurno !== turno.current) return
       if (esito.nonDisponibile) {
         // Nulla è stato salvato: si toglie il messaggio e si rimette nel campo, così basta riprovare.
         setVoci((precedenti) => precedenti.filter((v) => v.id !== provvisorio.id))
-        setTesto(pulito)
+        rimettiNelCampo(pulito)
         setAvviso(esito.risposta)
         return
       }
@@ -102,17 +118,24 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
         ...precedenti,
         { id: `assistente-${Date.now()}`, ruolo: 'assistente', testo: esito.risposta, rispostaDiSicurezza: esito.rispostaDiSicurezza },
       ])
-      if (conversazioneId === null && esito.conversazioneId) {
+      if (id === null && esito.conversazioneId) {
+        setLettura('ok')
         creataQui.current = esito.conversazioneId
         onConversazioneCreata?.(esito.conversazioneId)
       }
     } catch {
+      if (mioTurno !== turno.current) return
       setVoci((precedenti) => precedenti.filter((v) => v.id !== provvisorio.id))
-      setTesto(pulito)
+      rimettiNelCampo(pulito)
       setAvviso(ERRORE_RETE)
     } finally {
-      setInAttesa(false)
+      if (mioTurno === turno.current) setInAttesa(false)
     }
+  }
+
+  /** Il messaggio non inviato torna nel campo, senza cancellare ciò che si è scritto nel frattempo. */
+  function rimettiNelCampo(nonInviato: string) {
+    setTesto((scritto) => (scritto.trim() === '' ? nonInviato : `${nonInviato}\n${scritto}`).slice(0, LUNGHEZZA_MASSIMA))
   }
 
   function alSubmit(evento: FormEvent) {
@@ -128,12 +151,26 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
     }
   }
 
-  const vuota = voci.length === 0 && !caricamento
+  const vuota = voci.length === 0 && !caricamento && lettura === 'ok'
+  const rimasti = LUNGHEZZA_MASSIMA - testo.length
 
   return (
     <section className="assistente-conversazione" aria-label="Conversazione con l'Assistente">
       <div className="assistente-conversazione__elenco" ref={elenco} role="log" aria-live="polite" aria-relevant="additions">
         {caricamento && <p className="assistente-conversazione__stato">Carico i messaggi…</p>}
+
+        {lettura === 'errore' && (
+          <div className="assistente-conversazione__avviso" role="alert">
+            <p>{ERRORE_LETTURA}</p>
+            <button type="button" className="collegamento" onClick={() => setTentativo((n) => n + 1)}>
+              Riprova
+            </button>
+          </div>
+        )}
+
+        {lettura === 'assente' && voci.length === 0 && (
+          <p className="assistente-conversazione__stato">{CONVERSAZIONE_ASSENTE}</p>
+        )}
 
         {vuota && (
           <div className="assistente-conversazione__vuota">
@@ -206,12 +243,20 @@ export function Conversazione({ conversazioneId, esercizioId = null, suggeriment
             onKeyDown={allaTastiera}
             maxLength={LUNGHEZZA_MASSIMA}
             rows={2}
+            aria-describedby={rimasti <= SOGLIA_CONTEGGIO ? `${idCampo}-limite` : undefined}
             placeholder="Scrivi qui la tua domanda…"
           />
-          <button type="submit" className="pulsante pulsante--terracotta" disabled={inAttesa || testo.trim() === ''}>
+          <button type="submit" className="pulsante pulsante--terracotta" disabled={inAttesa || caricamento || testo.trim() === ''}>
             Invia
           </button>
         </div>
+        {rimasti <= SOGLIA_CONTEGGIO && (
+          <p id={`${idCampo}-limite`} className="assistente-compositore__nota">
+            {rimasti === 0
+              ? `Hai raggiunto il limite di ${LUNGHEZZA_MASSIMA} caratteri: il testo in più non viene inserito.`
+              : `Caratteri rimasti: ${rimasti}`}
+          </p>
+        )}
         <p className="assistente-compositore__nota">{NOTA_ASSISTENTE}</p>
       </form>
     </section>

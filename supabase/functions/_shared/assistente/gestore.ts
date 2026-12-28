@@ -14,13 +14,16 @@ export const MESSAGGIO_NON_DISPONIBILE =
 
 function titoloDa(testo: string): string {
   const compatto = testo.replace(/\s+/g, ' ').trim()
-  return compatto.length <= 60 ? compatto : `${compatto.slice(0, 57).trimEnd()}…`
+  // Per caratteri interi: tagliare un'emoji a metà darebbe un testo che Postgres rifiuta.
+  const caratteri = Array.from(compatto)
+  return caratteri.length <= 60 ? compatto : `${caratteri.slice(0, 57).join('').trimEnd()}…`
 }
 
 /**
  * Cuore dell'Assistente, indipendente da HTTP e Deno: Gemini e l'accesso ai dati sono iniettati.
  *
- * 1. Rilevatore di rischio: se scatta, salva e restituisce la Risposta di sicurezza senza chiamare Gemini.
+ * 1. Rilevatore di rischio: se scatta, restituisce la Risposta di sicurezza senza chiamare Gemini. La salva,
+ *    ma se il salvataggio non riesce la restituisce comunque.
  * 2. Altrimenti costruisce il prompt (istruzioni, IPEE, Scheda minima, Piano, Esercizio focalizzato, storico).
  * 3. Chiama Gemini e salva i due Messaggi (creando la Conversazione se manca l'id).
  * 4. Se Gemini non risponde restituisce il messaggio cortese e non salva nulla: il Paziente può riprovare
@@ -37,6 +40,18 @@ export async function gestisciMessaggio(
   }
 
   let conversazioneId = richiesta.conversazioneId ?? null
+
+  // Primo livello: nessuna chiamata a Gemini, e nessun guasto può impedire la risposta.
+  if (rilevaRischio(testo)) {
+    try {
+      if (conversazioneId !== null && (await repository.conversazione(conversazioneId)) === null) conversazioneId = null
+      conversazioneId = await salvaScambio(RISPOSTA_DI_SICUREZZA, true)
+    } catch (errore) {
+      console.error('Assistente: Risposta di sicurezza non salvata', errore)
+    }
+    return { risposta: RISPOSTA_DI_SICUREZZA, rispostaDiSicurezza: true, conversazioneId, nonDisponibile: false }
+  }
+
   if (conversazioneId !== null && (await repository.conversazione(conversazioneId)) === null) {
     throw new ErroreRichiesta('Conversazione non trovata.', 404)
   }
@@ -46,12 +61,6 @@ export async function gestisciMessaggio(
     await repository.salvaMessaggio({ conversazioneId: id, ruolo: 'paziente', testo, rispostaDiSicurezza: false })
     await repository.salvaMessaggio({ conversazioneId: id, ruolo: 'assistente', testo: risposta, rispostaDiSicurezza })
     return id
-  }
-
-  // Primo livello: nessuna chiamata a Gemini.
-  if (rilevaRischio(testo)) {
-    conversazioneId = await salvaScambio(RISPOSTA_DI_SICUREZZA, true)
-    return { risposta: RISPOSTA_DI_SICUREZZA, rispostaDiSicurezza: true, conversazioneId, nonDisponibile: false }
   }
 
   let risposta: string

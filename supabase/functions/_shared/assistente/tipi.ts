@@ -71,7 +71,7 @@ export interface RichiestaAssistente {
 export interface RispostaGestore {
   risposta: string
   rispostaDiSicurezza: boolean
-  /** `null` solo se Gemini non è disponibile e non è stata creata alcuna Conversazione. */
+  /** `null` se non è stata creata alcuna Conversazione: Gemini non disponibile, o Risposta di sicurezza non salvata. */
   conversazioneId: string | null
   /** `true` quando Gemini non ha risposto: `risposta` è il messaggio cortese, non salvato. */
   nonDisponibile: boolean

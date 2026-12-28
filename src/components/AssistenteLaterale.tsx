@@ -47,7 +47,7 @@ export function AssistenteLaterale({ children }: { children: ReactNode }) {
   const [conversazioneId, setConversazioneId] = useState<string | null>(null)
   const [chiave, setChiave] = useState(0)
   const [storico, setStorico] = useState(false)
-  const [elenco, setElenco] = useState<DatiConversazione[] | null>(null)
+  const [elenco, setElenco] = useState<DatiConversazione[] | 'errore' | null>(null)
   const idTitolo = useId()
   const finestra = useRef<HTMLDivElement>(null)
   const pulsanteFisso = useRef<HTMLButtonElement>(null)
@@ -138,8 +138,7 @@ export function AssistenteLaterale({ children }: { children: ReactNode }) {
     setStorico(true)
     leggiConversazioni()
       .then(setElenco)
-      // L'elenco è un comodo in più: senza, si può comunque scrivere.
-      .catch(() => setElenco([]))
+      .catch(() => setElenco('errore'))
   }
 
   function apriConversazione(id: string) {
@@ -216,8 +215,13 @@ export function AssistenteLaterale({ children }: { children: ReactNode }) {
 
             <nav className="assistente-laterale__storico" aria-label="Conversazioni precedenti" hidden={!storico}>
               {elenco === null && <p className="assistente-laterale__vuoto">Carico le Conversazioni…</p>}
-              {elenco?.length === 0 && <p className="assistente-laterale__vuoto">Non ci sono ancora Conversazioni precedenti.</p>}
-              {elenco && elenco.length > 0 && (
+              {elenco === 'errore' && (
+                <p className="assistente-laterale__vuoto" role="alert">
+                  Non riesco a caricare le Conversazioni precedenti. Riprova tra poco: puoi comunque scrivere all'Assistente.
+                </p>
+              )}
+              {elenco !== 'errore' && elenco?.length === 0 && <p className="assistente-laterale__vuoto">Non ci sono ancora Conversazioni precedenti.</p>}
+              {elenco && elenco !== 'errore' && elenco.length > 0 && (
                 <ul>
                   {elenco.map((c) => (
                     <li key={c.id}>

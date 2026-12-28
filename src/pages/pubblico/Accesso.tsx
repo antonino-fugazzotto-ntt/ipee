@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { EmailIstituto, TelefonoIstituto } from '../../components/Recapiti'
+import { EmailIstituto, TelefonoIstituto, hrefTelefono } from '../../components/Recapiti'
 import { Simbolo } from '../../components/Simbolo'
 import { usaSessione } from '../../components/Sessione'
+import { NUMERO_EMERGENZA, TELEFONO_AMICO } from '../../config/emergenza'
 import { ISTITUTO } from '../../config/istituto'
 import { CREDENZIALI_DEMO, MESSAGGIO_SESSIONE_SCADUTA, accedi } from '../../dati'
 
@@ -21,6 +22,9 @@ export function Accesso() {
   const [password, setPassword] = useState('')
   const [errore, setErrore] = useState<string | null>(null)
   const [invio, setInvio] = useState(false)
+  const [mancanti, setMancanti] = useState({ email: false, password: false })
+  const campoEmail = useRef<HTMLInputElement>(null)
+  const campoPassword = useRef<HTMLInputElement>(null)
 
   const stato = posizione.state as StatoNavigazione | null
 
@@ -31,8 +35,18 @@ export function Accesso() {
 
   async function alInvio(evento: FormEvent) {
     evento.preventDefault()
-    if (!email.trim() || !password) {
-      setErrore("Inserisci l'email e la password per entrare.")
+    if (invio) return
+    const vuoti = { email: !email.trim(), password: !password }
+    setMancanti(vuoti)
+    if (vuoti.email || vuoti.password) {
+      setErrore(
+        vuoti.email && vuoti.password
+          ? "Inserisci l'email e la password per entrare."
+          : vuoti.email
+            ? "Inserisci l'email per entrare."
+            : 'Inserisci la password per entrare.',
+      )
+      ;(vuoti.email ? campoEmail : campoPassword).current?.focus()
       return
     }
     setErrore(null)
@@ -59,18 +73,30 @@ export function Accesso() {
               {MESSAGGIO_SESSIONE_SCADUTA}
             </p>
           )}
+          {/* La sessione può scadere proprio mentre si chiede aiuto all'Assistente: i numeri restano in vista. */}
+          {stato?.scaduta && (
+            <p className="accesso__urgenza">
+              Se hai bisogno di aiuto subito, chiama il <a href={hrefTelefono(NUMERO_EMERGENZA)}>{NUMERO_EMERGENZA}</a> o{' '}
+              {TELEFONO_AMICO.nome}, <a href={hrefTelefono(TELEFONO_AMICO.numero)}>{TELEFONO_AMICO.numero}</a>.
+            </p>
+          )}
 
           <form className="modulo" onSubmit={alInvio} noValidate>
             <div className="modulo__campo">
               <label htmlFor="accesso-email">Email</label>
               <input
+                ref={campoEmail}
                 id="accesso-email"
+                aria-invalid={mancanti.email || undefined}
                 type="email"
                 name="email"
                 autoComplete="username"
                 inputMode="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setMancanti((m) => ({ ...m, email: false }))
+                }}
                 aria-describedby={errore ? 'accesso-errore' : undefined}
                 required
               />
@@ -78,12 +104,17 @@ export function Accesso() {
             <div className="modulo__campo">
               <label htmlFor="accesso-password">Password</label>
               <input
+                ref={campoPassword}
                 id="accesso-password"
+                aria-invalid={mancanti.password || undefined}
                 type="password"
                 name="password"
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  setMancanti((m) => ({ ...m, password: false }))
+                }}
                 aria-describedby={errore ? 'accesso-errore' : undefined}
                 required
               />
@@ -135,6 +166,7 @@ export function Accesso() {
                     setEmail(c.email)
                     setPassword(c.password)
                     setErrore(null)
+                    setMancanti({ email: false, password: false })
                   }}
                 >
                   Compila il modulo con {c.nome.split(' ')[0]}
