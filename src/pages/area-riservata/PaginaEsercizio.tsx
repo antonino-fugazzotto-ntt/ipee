@@ -16,7 +16,7 @@ type Caricamento =
 
 // Stesse etichette del Piano di attività: l'Esercizio si legge allo stesso modo ovunque.
 const STATO_ESERCIZIO: Record<StatoTemporale, string> = {
-  passato: 'Terminato',
+  passato: 'Scaduto',
   'in-corso': 'Da svolgere ora',
   futuro: 'Da iniziare',
 }

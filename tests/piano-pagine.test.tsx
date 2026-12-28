@@ -137,7 +137,7 @@ describe('pagina Piano di attività', () => {
     const accoglienza = await screen.findByRole('region', { name: /accoglienza/i })
     expect(within(accoglienza).getByText('Svolta')).toBeInTheDocument()
     expect(within(accoglienza).getByText('In programma')).toBeInTheDocument()
-    expect(within(accoglienza).getByText('Terminato')).toBeInTheDocument()
+    expect(within(accoglienza).getByText('Scaduto')).toBeInTheDocument()
     expect(within(accoglienza).getByText('Da svolgere ora')).toBeInTheDocument()
     expect(within(accoglienza).getByText('Da iniziare')).toBeInTheDocument()
   })
@@ -150,6 +150,17 @@ describe('pagina Piano di attività', () => {
     expect(within(sessione).getByText('Musica e ritmo')).toBeInTheDocument()
     expect(within(sessione).getByText('Di gruppo')).toBeInTheDocument()
     expect(within(sessione).getByText(/\d{2}:\d{2}–\d{2}:\d{2}/)).toBeInTheDocument()
+  })
+
+  it('si apre sulla Fase attuale, con le attività passate e le altre Fasi chiuse', async () => {
+    vedi(<Piano />)
+    const accoglienza = await screen.findByRole('region', { name: /accoglienza/i })
+    expect(within(accoglienza).getByText('Fase attuale').closest('details')).toHaveAttribute('open')
+    const passate = within(accoglienza).getByText('Già passate: 2 attività').closest('details')!
+    expect(passate).not.toHaveAttribute('open')
+    expect(within(passate).getByText('Svolta')).toBeInTheDocument()
+    expect(within(passate).queryByText('Da svolgere ora')).not.toBeInTheDocument()
+    expect(screen.getByText('Macchie di colore').closest('details')).not.toHaveAttribute('open')
   })
 
   it('ordina le voci nel tempo dentro la Fase', async () => {

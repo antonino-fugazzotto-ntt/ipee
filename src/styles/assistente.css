@@ -263,6 +263,7 @@
 
 /* Pagina a schermo intero ---------------------------------------------------------------- */
 .assistente-pagina {
+  height: 100%;
   padding-block: var(--sp-4);
 }
 
@@ -270,9 +271,8 @@
   display: grid;
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
   column-gap: var(--sp-6);
-  /* Quasi tutta l'altezza dello schermo: l'elenco dei messaggi scorre al suo interno. */
-  height: calc(100svh - var(--altezza-header) - var(--sp-5));
-  min-height: 28rem;
+  /* Tutta l'altezza lasciata dalla testata: l'elenco dei messaggi scorre al suo interno. */
+  height: 100%;
 }
 
 .assistente-pagina__lato {
@@ -351,7 +351,6 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     row-gap: var(--sp-3);
-    height: calc(100svh - var(--altezza-header) - var(--sp-4));
   }
 
   .assistente-pagina__lato {

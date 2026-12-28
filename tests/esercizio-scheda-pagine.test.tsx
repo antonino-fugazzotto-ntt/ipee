@@ -111,14 +111,14 @@ describe('pagina Esercizio', () => {
     expect(screen.queryByText(/nasce dalla sessione/i)).not.toBeInTheDocument()
   })
 
-  it('indica gli stati terminato e da iniziare', async () => {
+  it('indica gli stati scaduto e da iniziare', async () => {
     const base = dettaglio()
     mocks.esercizio.mockResolvedValue({
       ...base,
       esercizio: { ...base.esercizio, assegnatoIl: giornoIso(-9), scadenza: giornoIso(-3) },
     })
     apri('e1')
-    expect(await screen.findByText('Terminato')).toBeInTheDocument()
+    expect(await screen.findByText('Scaduto')).toBeInTheDocument()
     expect(screen.queryByText(/fra \d+ giorni/)).not.toBeInTheDocument()
   })
 

@@ -8,7 +8,7 @@ import { Contatti } from './pages/pubblico/Contatti'
 import { Accesso } from './pages/pubblico/Accesso'
 import { NonTrovata } from './pages/pubblico/NonTrovata'
 import { ErroreImprevisto } from './pages/pubblico/ErroreImprevisto'
-import { AreaRiservata } from './pages/area-riservata/AreaRiservata'
+import { NonTrovataArea } from './pages/area-riservata/NonTrovataArea'
 import { Panoramica } from './pages/area-riservata/Panoramica'
 import { Piano } from './pages/area-riservata/Piano'
 import { PaginaEsercizio } from './pages/area-riservata/PaginaEsercizio'
@@ -49,7 +49,7 @@ export const routes: RouteObject[] = [
               { path: 'esercizi/:id', element: <PaginaEsercizio /> },
               { path: 'scheda', element: <Scheda /> },
               { path: 'assistente', element: <PaginaAssistente /> },
-              { path: '*', element: <AreaRiservata /> },
+              { path: '*', element: <NonTrovataArea /> },
             ],
           },
         ],

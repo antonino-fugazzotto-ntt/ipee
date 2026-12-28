@@ -250,6 +250,18 @@ button.collegamento {
   min-height: 70svh;
 }
 
+/* Testata e Conversazione occupano insieme lo schermo, qualunque sia l'altezza della testata. */
+.area__schermo {
+  display: flex;
+  flex-direction: column;
+  height: max(100svh, 34rem);
+}
+
+.area__schermo .area {
+  flex: 1;
+  min-height: 0;
+}
+
 /* Panoramica ---------------------------------------------------------------------------- */
 .panoramica {
   padding-block: var(--sp-6) var(--sp-sezione);
@@ -449,6 +461,15 @@ button.collegamento {
 
   .area__riga {
     grid-template-columns: 1fr auto;
+  }
+
+  .area__seguito {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

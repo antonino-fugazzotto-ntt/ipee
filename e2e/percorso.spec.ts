@@ -34,7 +34,7 @@ test.describe('Percorso del Paziente', () => {
     await page.getByRole('link', { name: 'Piano di attività' }).first().click()
     await expect(page).toHaveURL(/#\/area-riservata\/piano$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Il tuo Piano di attività' })).toBeVisible()
-    const collegamentoEsercizio = page.locator('a[href*="/area-riservata/esercizi/"]').first()
+    const collegamentoEsercizio = page.locator('a[href*="/area-riservata/esercizi/"]:visible').first()
     await expect(collegamentoEsercizio).toBeVisible()
     const titoloEsercizio = (await collegamentoEsercizio.innerText()).trim()
     await schermata(page, info, '06-piano', { paginaIntera: true })

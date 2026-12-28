@@ -51,6 +51,13 @@ beforeEach(() => {
 })
 
 describe('uscita e sessione scaduta', () => {
+  it("un indirizzo inesistente nell'Area riservata riporta alla Panoramica", async () => {
+    vai('/area-riservata/inesistente')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Pagina non trovata' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Vai alla Panoramica' })).toHaveAttribute('href', '/area-riservata')
+    expect(screen.getByRole('link', { name: 'Piano di attività' })).toBeInTheDocument()
+  })
+
   it('"Esci" porta alla Home, non al login', async () => {
     const utente = userEvent.setup()
     const router = vai('/area-riservata/piano')

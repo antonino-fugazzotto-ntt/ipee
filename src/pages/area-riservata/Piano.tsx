@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ISTITUTO } from '../../config/istituto'
 import { faseAttuale, giornoSessione, oggiIso, pianoDiAttivita, statoVoce } from '../../dati'
-import type { Esercizio, FasePiano, PianoDiAttivita, Sessione, StatoTemporale } from '../../dati'
+import type { Esercizio, FasePiano, PianoDiAttivita, Sessione, StatoTemporale, VocePiano } from '../../dati'
 import {
   dataCompatta,
   dataEstesa,
@@ -114,57 +114,94 @@ function ElencoFasi({ piano }: { piano: PianoDiAttivita }) {
 
   const oggi = oggiIso(adesso)
   const corrente = faseAttuale(piano.fasi, oggi)
+  // Il Piano si apre su oggi; prima dell'inizio del Percorso, sulla prima Fase.
+  const apertaId = corrente?.id ?? piano.fasi[0].id
   return (
     <ol className="elenco-nudo piano__fasi">
       {piano.fasi.map((fase) => (
-        <BloccoFase key={fase.id} fase={fase} attuale={fase.id === corrente?.id} adesso={adesso} />
+        <BloccoFase
+          key={fase.id}
+          fase={fase}
+          attuale={fase.id === corrente?.id}
+          aperta={fase.id === apertaId}
+          adesso={adesso}
+        />
       ))}
     </ol>
   )
 }
 
-function BloccoFase({ fase, attuale, adesso }: { fase: FasePiano; attuale: boolean; adesso: Date }) {
+function BloccoFase({
+  fase,
+  attuale,
+  aperta,
+  adesso,
+}: {
+  fase: FasePiano
+  attuale: boolean
+  aperta: boolean
+  adesso: Date
+}) {
   const titoloId = `fase-${fase.id}`
   const titoliSessioni = new Map(
     fase.voci.flatMap((v) => (v.tipo === 'sessione' ? [[v.sessione.id, v.sessione.titolo] as const] : [])),
   )
+  // Nella Fase attuale ciò che è passato si raccoglie in un blocco chiuso, se resta altro da vedere.
+  const passate = attuale ? fase.voci.filter((v) => statoVoce(v, adesso) === 'passato') : []
+  const raccolte = passate.length < fase.voci.length ? passate : []
+  const inVista = fase.voci.filter((v) => !raccolte.includes(v))
+
+  const elenco = (voci: VocePiano[]) => (
+    <ol className="elenco-nudo piano-fase__voci">
+      {voci.map((voce) => {
+        const stato = statoVoce(voce, adesso)
+        return voce.tipo === 'sessione' ? (
+          <VoceSessione key={voce.sessione.id} sessione={voce.sessione} stato={stato} />
+        ) : (
+          <VoceEsercizio
+            key={voce.esercizio.id}
+            esercizio={voce.esercizio}
+            stato={stato}
+            oggi={oggiIso(adesso)}
+            sessioneDiOrigine={voce.esercizio.sessioneId ? titoliSessioni.get(voce.esercizio.sessioneId) : undefined}
+          />
+        )
+      })}
+    </ol>
+  )
+
   return (
     <li className={`piano-fase${attuale ? ' piano-fase--attuale' : ''}`}>
       <section aria-labelledby={titoloId} aria-current={attuale ? 'step' : undefined}>
-        <header className="piano-fase__testata">
-          <span className="piano-fase__numero">Fase {fase.ordine}</span>
-          <h2 id={titoloId} className="piano-fase__nome">
-            {fase.nome}
-          </h2>
-          {attuale && <span className="piano-fase__attuale">Fase attuale</span>}
-          <p className="piano-fase__date">
-            Dal {giornoMese(fase.dataInizio)} al {giornoMese(fase.dataFine)}
-          </p>
-        </header>
-        <p className="piano-fase__descrizione">{fase.descrizione}</p>
-
-        {fase.voci.length === 0 ? (
-          <p className="piano-fase__vuota">In questa Fase non ci sono ancora Sessioni né Esercizi.</p>
-        ) : (
-          <ol className="elenco-nudo piano-fase__voci">
-            {fase.voci.map((voce) => {
-              const stato = statoVoce(voce, adesso)
-              return voce.tipo === 'sessione' ? (
-                <VoceSessione key={voce.sessione.id} sessione={voce.sessione} stato={stato} />
-              ) : (
-                <VoceEsercizio
-                  key={voce.esercizio.id}
-                  esercizio={voce.esercizio}
-                  stato={stato}
-                  oggi={oggiIso(adesso)}
-                  sessioneDiOrigine={
-                    voce.esercizio.sessioneId ? titoliSessioni.get(voce.esercizio.sessioneId) : undefined
-                  }
-                />
-              )
-            })}
-          </ol>
-        )}
+        <details open={aperta}>
+          <summary className="piano-fase__testata">
+            <span className="piano-fase__numero">Fase {fase.ordine}</span>
+            <h2 id={titoloId} className="piano-fase__nome">
+              {fase.nome}
+            </h2>
+            {attuale && <span className="piano-fase__attuale">Fase attuale</span>}
+            <span className="piano-fase__date">
+              Dal {giornoMese(fase.dataInizio)} al {giornoMese(fase.dataFine)}
+              {fase.voci.length > 0 && ` · ${fase.voci.length} attività`}
+            </span>
+          </summary>
+          <div className="piano-fase__corpo">
+            <p className="piano-fase__descrizione">{fase.descrizione}</p>
+            {fase.voci.length === 0 ? (
+              <p className="piano-fase__vuota">In questa Fase non ci sono ancora Sessioni né Esercizi.</p>
+            ) : (
+              <>
+                {raccolte.length > 0 && (
+                  <details className="piano-passate">
+                    <summary className="piano-passate__titolo">Già passate: {raccolte.length} attività</summary>
+                    {elenco(raccolte)}
+                  </details>
+                )}
+                {elenco(inVista)}
+              </>
+            )}
+          </div>
+        </details>
       </section>
     </li>
   )
@@ -177,7 +214,7 @@ const STATO_SESSIONE: Record<StatoTemporale, string> = {
 }
 
 const STATO_ESERCIZIO: Record<StatoTemporale, string> = {
-  passato: 'Terminato',
+  passato: 'Scaduto',
   'in-corso': 'Da svolgere ora',
   futuro: 'Da iniziare',
 }
